@@ -1,0 +1,38 @@
+name: Dockerの確認
+on:
+  pull_request:
+    paths: [Dockerfile, compose.yaml, .dockerignore, 'docker/**', package.json, package-lock.json, electron.vite.config.ts, .github/workflows/docker.yml]
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: テストを全部動かす
+        run: docker compose run --rm --build test
+      - name: 画面を動かす
+        run: |
+          docker compose up -d --build app
+          for i in $(seq 60); do
+            curl -fs http://localhost:6080/vnc.html -o /dev/null && docker compose exec -T app sh -c 'ls /app/out/main/index.js' && break
+            sleep 1
+          done
+          sleep 10
+          docker compose logs app
+          docker image ls workdesk-dev
+          docker compose exec -T app sh -c 'grep -lz type=renderer /proc/[0-9]*/cmdline 2>/dev/null | grep -q .'
+      - name: ブラウザから見た画面を撮る
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --window-size=1280,800 --timeout=12000 \
+            --screenshot=screen.png 'http://localhost:6080/vnc.html?autoconnect=1&resize=scale'
+      - name: パソコン側に余計なファイルができていない
+        run: |
+          test "$(git status --porcelain --ignored)" = '?? screen.png'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen
+          path: screen.png
+          retention-days: 3

@@ -18,3 +18,14 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run test:app
+      - run: npm run pack
+      - name: まとめたアプリを動かす
+        run: npx playwright test
+        env:
+          WORKDESK_APP: release/Workdesk/Workdesk.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Workdesk-windows
+          path: release/Workdesk
+          if-no-files-found: error
+          retention-days: 14

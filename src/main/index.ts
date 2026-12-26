@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'node:path'
 import { channels } from '../shared/api'
+import { openStore } from './store'
 
 function createWindow(): void {
   const window = new BrowserWindow({
@@ -37,12 +38,26 @@ function createWindow(): void {
 
 ipcMain.handle(channels.getVersion, () => app.getVersion())
 
-void app.whenReady().then(() => {
-  createWindow()
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+// 2つ同時に動くと、保存データを互いに上書きしてしまうため、1つだけにする
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', () => {
+    const [window] = BrowserWindow.getAllWindows()
+    if (window?.isMinimized()) window.restore()
+    window?.focus()
   })
-})
+
+  void app.whenReady().then(async () => {
+    const { notice } = await openStore(join(app.getPath('userData'), 'data'))
+    ipcMain.handle(channels.getStoreNotice, () => notice)
+
+    createWindow()
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    })
+  })
+} else {
+  app.quit()
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

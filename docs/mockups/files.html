@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Workdesk 部品1 ファイル一覧の案</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* 色は color-gray.png の案に合わせる。オレンジは「次にすること」と「今いる場所」だけ */
+:root { --ink: #2a2725; --sub: #625c57; --line: #a3a39f; --thin: #dcdcd8; --soft: #f4f4f2; --soft2: #e8e8e6; --key: #c2410c; }
+* { box-sizing: border-box; min-width: 0; min-height: 0; }
+body { margin: 0; padding: 32px; background: #bdbeb9; color: var(--ink); font: 15px/1.6 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+h2 { margin: 0 auto 10px; width: 1100px; font-size: 18px; }
+h2:not(:first-child) { margin-top: 32px; }
+.win { width: 1100px; height: 560px; margin: auto; background: #fff; border: 1px solid #77786f; border-radius: 6px; overflow: hidden; display: grid; grid-template-rows: 32px minmax(0, 1fr); }
+.title { background: var(--soft2); padding: 4px 14px; font-size: 13px; }
+.app { padding: 16px 20px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top b { font-size: 20px; }
+.path { flex: 1; color: var(--sub); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button, input { font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 16px; }
+button.key { background: var(--key); border-color: var(--key); color: #fff; font-weight: 700; }
+input { border-color: var(--sub); border-radius: 6px; padding: 6px 12px; width: 100%; }
+input::placeholder { color: var(--sub); opacity: 1; }
+.cols { display: grid; grid-template: minmax(0, 1fr) / 11fr 9fr; gap: 16px; min-height: 0; }
+.panel { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); padding: 12px; display: grid; gap: 10px; min-height: 0; }
+.list { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.rows { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 1fr 130px 80px; gap: 12px; padding: 7px 14px; border-top: 1px solid var(--thin); }
+.row:first-child { border-top: 0; }
+.row span:nth-child(n + 2) { color: var(--sub); font-size: 14px; text-align: right; }
+.row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row.on { background: var(--soft2); font-weight: 700; box-shadow: inset 4px 0 0 var(--key); }
+.head { padding: 0 15px; border: 0; font-size: 14px; }
+.head u { text-underline-offset: 4px; }
+.foot { color: var(--sub); font-size: 14px; padding: 0 4px; }
+.look { grid-template-rows: auto 1fr; }
+.name { display: flex; align-items: center; gap: 12px; }
+.name div { flex: 1; }
+.name b { display: block; font-size: 16px; line-height: 1.4; }
+.name small { color: var(--sub); font-size: 14px; }
+.body { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; white-space: pre-line; overflow: hidden; }
+.center { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; color: var(--sub); }
+.center b { color: var(--ink); font-size: 20px; }
+</style>
+</head>
+<body>
+
+<h2>1. 初めて開いたとき</h2>
+<div class="win">
+  <div class="title">Workdesk</div>
+  <div class="app">
+    <div class="top"><b>ファイル一覧</b></div>
+    <div class="panel center">
+      <b>見たいフォルダを選んでください</b>
+      <div>中のファイルを一覧にします。見るだけで、ファイルは変わりません。</div>
+      <button class="key">フォルダを選ぶ</button>
+    </div>
+  </div>
+</div>
+
+<h2>2. 読み込んでいるとき</h2>
+<div class="win">
+  <div class="title">Workdesk</div>
+  <div class="app">
+    <div class="top"><b>ファイル一覧</b><span class="path">C:\見本\電子工作クラブ</span><button>フォルダを変える</button></div>
+    <div class="cols">
+      <div class="panel list">
+        <input placeholder="名前で探す" aria-label="名前で探す">
+        <div class="row head"><span><u>名前</u></span><span>更新日</span><span>大きさ</span></div>
+        <div class="rows">
+          <div class="row"><span>回路図 01.png</span><span>2026/12/19</span><span>787 KB</span></div>
+          <div class="row"><span>回路図 02.png</span><span>2026/12/18</span><span>794 KB</span></div>
+          <div class="row"><span>回路図 03.png</span><span>2026/12/17</span><span>801 KB</span></div>
+          <div class="row"><span>回路図 04.png</span><span>2026/12/16</span><span>808 KB</span></div>
+          <div class="row"><span>回路図 05.png</span><span>2026/12/15</span><span>815 KB</span></div>
+          <div class="row"><span>回路図 06.png</span><span>2026/12/14</span><span>822 KB</span></div>
+          <div class="row"><span>回路図 07.png</span><span>2026/12/13</span><span>829 KB</span></div>
+          <div class="row"><span>回路図 08.png</span><span>2026/12/12</span><span>836 KB</span></div>
+          <div class="row"><span>回路図 09.png</span><span>2026/12/11</span><span>843 KB</span></div>
+        </div>
+        <div class="foot">読み込み中です。今 240 件。出たものから選べます。</div>
+      </div>
+      <div class="panel center"><div>左でファイルを選ぶと、ここに中身が出ます。</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>3. ファイルを選んだとき</h2>
+<div class="win">
+  <div class="title">Workdesk</div>
+  <div class="app">
+    <div class="top"><b>ファイル一覧</b><span class="path">C:\見本\電子工作クラブ</span><button>フォルダを変える</button></div>
+    <div class="cols">
+      <div class="panel list">
+        <input placeholder="名前で探す" aria-label="名前で探す">
+        <div class="row head"><span>名前</span><span><u>更新日</u> 新しい順</span><span>大きさ</span></div>
+        <div class="rows">
+          <div class="row on"><span>配布資料の下書き.txt</span><span>2026/12/26</span><span>4 KB</span></div>
+          <div class="row"><span>回路図 01.png</span><span>2026/12/20</span><span>820 KB</span></div>
+          <div class="row"><span>回路図 02.png</span><span>2026/12/20</span><span>790 KB</span></div>
+          <div class="row"><span>材料の一覧.xlsx</span><span>2026/12/18</span><span>24 KB</span></div>
+          <div class="row"><span>参加者へのお知らせ.txt</span><span>2026/12/15</span><span>3 KB</span></div>
+          <div class="row"><span>前回の資料.pdf</span><span>2026/11/29</span><span>1.2 MB</span></div>
+          <div class="row"><span>活動の予定.docx</span><span>2026/11/10</span><span>36 KB</span></div>
+        </div>
+        <div class="foot">7 件</div>
+      </div>
+      <div class="panel look">
+        <div class="name"><div><b>配布資料の下書き.txt</b><small>2026/12/26・4 KB</small></div><button class="key">開く</button></div>
+        <div class="body">次回の電子工作で配る資料
+
+1. 今日作るもの
+2. 使う部品
+3. なぜ光るのか</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

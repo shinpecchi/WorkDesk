@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { launch, withUserData } from './launch'
+import { withApp, withUserData } from './launch'
 
 test('アプリが開き、画面側からファイルの命令を使えない', () =>
   withUserData(async (userData) => {
-    const app = await launch(userData)
-    try {
+    await withApp(userData, async (app) => {
       const page = await app.firstWindow()
       await expect(page.getByRole('heading', { name: 'Workdesk' })).toBeVisible()
       await expect(page.getByText('見たいフォルダを選んでください')).toBeVisible()
@@ -19,9 +18,7 @@ test('アプリが開き、画面側からファイルの命令を使えない',
       }))
       expect(exposed).toEqual({ require: 'undefined', process: 'undefined', api: ['getStoreNotice', 'openLastFolder', 'chooseFolder', 'reloadFolder', 'onList', 'preview', 'quickLookState', 'openQuickLook', 'chooseQuickLook'] })
       await page.screenshot({ path: 'test-results/start.png' })
-    } finally {
-      await app.close()
-    }
+    })
   }))
 
 test('S-07 保存データが壊れていたら、1つ前の版で起動して知らせる', () =>
@@ -34,21 +31,15 @@ test('S-07 保存データが壊れていたら、1つ前の版で起動して�
       JSON.stringify({ version: 1, activities: [], projects: [], items: [], logs: [] })
     )
 
-    const app = await launch(userData)
-    try {
+    await withApp(userData, async (app) => {
       const page = await app.firstWindow()
       await expect(page.getByRole('alert')).toContainText('1つ前の版で起動しました')
       await page.screenshot({ path: 'test-results/recovered.png' })
-    } finally {
-      await app.close()
-    }
+    })
 
-    const again = await launch(userData)
-    try {
-      const page = await again.firstWindow()
+    await withApp(userData, async (app) => {
+      const page = await app.firstWindow()
       await expect(page.getByText('見たいフォルダを選んでください')).toBeVisible()
       await expect(page.getByRole('alert')).toHaveCount(0)
-    } finally {
-      await again.close()
-    }
+    })
   }))

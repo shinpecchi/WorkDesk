@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import type { StoreNotice } from '../shared/api'
 import { emptyData, parseData, type WorkdeskData } from '../shared/data'
+import { errorCode } from './errorCode'
 
 /**
  * 保存データの読み書き。
@@ -15,8 +16,6 @@ export interface StoreIo {
   write(path: string, text: string): Promise<void>
   replace(from: string, to: string): Promise<void>
 }
-
-const errorCode = (error: unknown) => (error as NodeJS.ErrnoException).code ?? ''
 
 export const diskIo: StoreIo = {
   async write(path, text) {

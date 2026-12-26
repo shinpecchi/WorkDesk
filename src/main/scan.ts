@@ -2,6 +2,7 @@ import type { Dirent, Stats } from 'node:fs'
 import { lstat, readdir, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import type { FileEntry, ScanResult } from '../shared/files'
+import { errorCode } from './errorCode'
 
 /**
  * フォルダの中のファイルを、読めた分から少しずつ知らせる。
@@ -35,7 +36,7 @@ const interval = 100
 /** 同時に調べる数 */
 const workers = 32
 
-const isGone = (error: unknown) => ['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')
+const isGone = (error: unknown) => ['ENOENT', 'ENOTDIR'].includes(errorCode(error))
 
 export async function scanFolder(root: string, { onBatch, signal, io = diskScanIo }: ScanOptions): Promise<ScanResult> {
   let waiting: FileEntry[] = []

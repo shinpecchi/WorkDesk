@@ -1,3 +1,5 @@
+import type { ListEvent } from './files'
+
 /**
  * 起動したときの保存データの様子。
  * recovered: 1つ前の版で起動した / broken: 両方壊れていたので空で始めた
@@ -7,12 +9,22 @@ export type StoreNotice = 'none' | 'recovered' | 'broken' | 'tooNew' | 'unreadab
 
 /** 画面側から呼べる操作の一覧。ここにないことは、画面側からはできない。 */
 export interface WorkdeskApi {
-  getVersion(): Promise<string>
   getStoreNotice(): Promise<StoreNotice>
+  /** 前回のフォルダの一覧を始める。前回のフォルダがなければ false */
+  openLastFolder(): Promise<boolean>
+  /** フォルダを選ぶ窓を出し、選ばれたら一覧を始める。やめたら何もしない */
+  chooseFolder(): Promise<void>
+  /** 今のフォルダを読み直す */
+  reloadFolder(): Promise<void>
+  /** 一覧の知らせを受け取る。戻り値を呼ぶと、受け取りをやめる */
+  onList(listener: (event: ListEvent) => void): () => void
 }
 
 /** main側と画面側のやり取りに使う名前 */
 export const channels = {
-  getVersion: 'app:get-version',
-  getStoreNotice: 'store:get-notice'
+  getStoreNotice: 'store:get-notice',
+  openLastFolder: 'files:open-last',
+  chooseFolder: 'files:choose',
+  reloadFolder: 'files:reload',
+  list: 'files:list'
 } as const

@@ -1,9 +1,17 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { channels, type WorkdeskApi } from '../shared/api'
+import type { ListEvent } from '../shared/files'
 
 const api: WorkdeskApi = {
-  getVersion: () => ipcRenderer.invoke(channels.getVersion),
-  getStoreNotice: () => ipcRenderer.invoke(channels.getStoreNotice)
+  getStoreNotice: () => ipcRenderer.invoke(channels.getStoreNotice),
+  openLastFolder: () => ipcRenderer.invoke(channels.openLastFolder),
+  chooseFolder: () => ipcRenderer.invoke(channels.chooseFolder),
+  reloadFolder: () => ipcRenderer.invoke(channels.reloadFolder),
+  onList: (listener) => {
+    const receive = (_: IpcRendererEvent, event: ListEvent) => listener(event)
+    ipcRenderer.on(channels.list, receive)
+    return () => void ipcRenderer.off(channels.list, receive)
+  }
 }
 
 contextBridge.exposeInMainWorld('workdesk', api)

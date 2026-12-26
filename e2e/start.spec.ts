@@ -9,7 +9,7 @@ test('アプリが開き、画面側からファイルの命令を使えない',
     try {
       const page = await app.firstWindow()
       await expect(page.getByRole('heading', { name: 'Workdesk' })).toBeVisible()
-      await expect(page.getByText(/バージョン \d/)).toBeVisible()
+      await expect(page.getByText('見たいフォルダを選んでください')).toBeVisible()
       await expect(page.getByRole('alert')).toHaveCount(0)
 
       const exposed = await page.evaluate(() => ({
@@ -17,7 +17,7 @@ test('アプリが開き、画面側からファイルの命令を使えない',
         process: typeof (globalThis as Record<string, unknown>)['process'],
         api: Object.keys(window.workdesk)
       }))
-      expect(exposed).toEqual({ require: 'undefined', process: 'undefined', api: ['getVersion', 'getStoreNotice'] })
+      expect(exposed).toEqual({ require: 'undefined', process: 'undefined', api: ['getStoreNotice', 'openLastFolder', 'chooseFolder', 'reloadFolder', 'onList'] })
       await page.screenshot({ path: 'test-results/start.png' })
     } finally {
       await app.close()
@@ -46,7 +46,7 @@ test('S-07 保存データが壊れていたら、1つ前の版で起動して�
     const again = await launch(userData)
     try {
       const page = await again.firstWindow()
-      await expect(page.getByText(/バージョン \d/)).toBeVisible()
+      await expect(page.getByText('見たいフォルダを選んでください')).toBeVisible()
       await expect(page.getByRole('alert')).toHaveCount(0)
     } finally {
       await again.close()

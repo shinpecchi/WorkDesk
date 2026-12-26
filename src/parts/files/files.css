@@ -1,0 +1,25 @@
+.folder { flex: 1; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { color: var(--sub); font-size: 12.5px; }
+.skipped { font-size: 12.5px; }
+.skipped summary { cursor: pointer; }
+.skipped ul { max-height: 120px; margin: 6px 0 0; padding: 6px 12px 6px 28px; overflow: auto; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+
+.message { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.message h2 { margin: 0; font-size: 18px; }
+.message p { color: var(--sub); }
+
+.table { overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.file-head, .file-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 96px; gap: 10px; padding: 6px 14px; border-bottom: 1px solid var(--line); }
+.file-head { position: sticky; top: 0; height: 33px; z-index: 1; background: var(--panel); color: var(--sub); font-size: 12.5px; font-weight: 600; }
+.file-head span + span, .file-row > span + span { text-align: right; font-variant-numeric: tabular-nums; }
+.rows { position: relative; outline: none; }
+.table:has(.rows:focus-visible) { outline: 2px solid var(--key); outline-offset: 1px; }
+.file-row { position: absolute; left: 0; right: 0; height: 53px; cursor: default; }
+.file-row:hover { background: var(--bg); }
+.file-row b, .file-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row b { font-weight: 500; }
+.file-row small { color: var(--sub); font-size: 12px; }
+.file-row > span:nth-child(2) { font-weight: 600; }
+.file-row > span:nth-child(3) { color: var(--sub); }
+.file-row[aria-selected='true'] { background: var(--sel); box-shadow: inset 4px 0 0 var(--key); }
+.file-row[aria-selected='true'] b { font-weight: 700; }

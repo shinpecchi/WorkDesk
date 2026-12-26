@@ -67,6 +67,12 @@ describe('ふだんの保存', () => {
   })
 })
 
+it('T1-17 前回のフォルダを、開き直しても覚えている', async () => {
+  const { store } = await openStore(dir)
+  await store.update((data) => ({ ...data, lastFolder: '/見本/電子工作クラブ' }))
+  expect((await openStore(dir)).store.data.lastFolder).toBe('/見本/電子工作クラブ')
+})
+
 describe('S-07 壊れた状態で起動する', () => {
   it.each([
     ['途中で切れている', '{"version":1,"activ'],

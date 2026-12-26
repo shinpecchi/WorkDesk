@@ -13,11 +13,17 @@ export async function withUserData(run: (userData: string) => Promise<void>): Pr
   }
 }
 
+/**
+ * ほかの窓に隠れても、画面の動きを止めない指定。
+ * 開発用に起動するときはPlaywrightが付けるが、まとめたアプリには付かない
+ */
+const keepDrawing = ['--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling']
+
 export function launch(userData: string): Promise<ElectronApplication> {
   // まとめたアプリを確かめるときは、その場所を WORKDESK_APP で渡す
   const packed = process.env['WORKDESK_APP']
   return electron.launch({
     ...(packed ? { executablePath: packed } : {}),
-    args: [...(packed ? [] : ['.']), `--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [])]
+    args: [...(packed ? keepDrawing : ['.']), `--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [])]
   })
 }

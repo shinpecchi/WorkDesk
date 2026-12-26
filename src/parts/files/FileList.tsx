@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { applyEvent, dateText, firstView, moveTo, place, rowsInView, sizeText, type ListView } from './view'
+import { PreviewPane } from './PreviewPane'
 import './files.css'
 
 /** 1行の高さ。files.css の .file-row と合わせる */
@@ -35,7 +36,41 @@ export function FolderBar({ view }: { view: ListView }) {
 }
 
 export function FileList({ view }: { view: ListView }) {
-  const { state, files, skipped } = view
+  const [selected, setSelected] = useState<number | null>(null)
+  // 別のフォルダを開くか読み直したら、選んだ印を外す
+  const [opened, setOpened] = useState(view.opened)
+  if (opened !== view.opened) {
+    setOpened(view.opened)
+    setSelected(null)
+  }
+
+  useEffect(() => {
+    const close = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
+
+  const file = selected === null ? undefined : view.files[selected]
+  return (
+    <div className="files">
+      <main>
+        <Content view={view} selected={selected} onSelect={setSelected} />
+      </main>
+      {file && <PreviewPane file={file} onClose={() => setSelected(null)} />}
+    </div>
+  )
+}
+
+interface Selection {
+  view: ListView
+  selected: number | null
+  onSelect(index: number): void
+}
+
+function Content(props: Selection) {
+  const { state, files, skipped, opened } = props.view
   if (state === 'first') {
     return <Message title="見たいフォルダを選んでください" text="中のファイルを一覧にします。見るだけで、ファイルは変わりません。" choice />
   }
@@ -61,7 +96,7 @@ export function FileList({ view }: { view: ListView }) {
           </ul>
         </details>
       )}
-      {files.length > 0 && <Table key={view.folder} view={view} />}
+      {files.length > 0 && <Table key={opened} {...props} />}
       {files.length === 0 && state === 'done' && <Message title="ファイルがありません" />}
     </>
   )
@@ -78,10 +113,12 @@ function Message({ title, text, choice }: { title: string; text?: string; choice
 }
 
 /** 何万件でも重くならないよう、見えている行だけを描く */
-function Table({ view: { files, folder } }: { view: ListView }) {
+function Table({ view: { files, folder }, selected, onSelect }: Selection) {
   const box = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState<number | null>(null)
+  /** 中身を閉じたあとも、キーの続きはここから */
+  const last = useRef<number | null>(null)
+  if (selected !== null) last.current = selected
   const [area, setArea] = useState({ top: 0, height: 600 })
 
   useEffect(() => {
@@ -101,10 +138,10 @@ function Table({ view: { files, folder } }: { view: ListView }) {
     const element = box.current
     if (!element || event.ctrlKey || event.altKey || event.metaKey) return
     const visible = element.clientHeight - (head.current?.offsetHeight ?? 0)
-    const next = moveTo(event.key, selected, files.length, Math.max(1, Math.floor(visible / rowHeight) - 1))
+    const next = moveTo(event.key, last.current, files.length, Math.max(1, Math.floor(visible / rowHeight) - 1))
     if (next === undefined) return
     event.preventDefault()
-    setSelected(next)
+    onSelect(next)
     // 選んだ行が隠れていたら、見える所まで動かす
     const top = next * rowHeight
     if (top < element.scrollTop) element.scrollTop = top
@@ -142,7 +179,7 @@ function Table({ view: { files, folder } }: { view: ListView }) {
               aria-posinset={index + 1}
               aria-setsize={files.length}
               style={{ top: index * rowHeight }}
-              onClick={() => setSelected(index)}
+              onClick={() => onSelect(index)}
             >
               <span>
                 <b title={file.name}>{file.name}</b>

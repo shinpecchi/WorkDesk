@@ -1,8 +1,13 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, protocol } from 'electron'
 import { join } from 'node:path'
 import { channels } from '../shared/api'
+import { previewScheme } from '../shared/files'
 import { createFileList } from './fileList'
+import { createPreview } from './preview'
 import { openStore } from './store'
+
+// 画像とPDFを画面に渡すための、アプリの中だけの行き先
+protocol.registerSchemesAsPrivileged([{ scheme: previewScheme, privileges: { standard: true, secure: true, stream: true } }])
 
 function createWindow(): void {
   const window = new BrowserWindow({
@@ -28,6 +33,10 @@ function createWindow(): void {
   // アプリの画面が、別のページに切り替わったり新しい窓を開いたりするのを止める
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
+  // PDFの中のリンクから、外のページを開かせない。chrome-extension はPDFを描く標準の部品
+  window.webContents.on('will-frame-navigate', (event) => {
+    if (event.isMainFrame || ![`${previewScheme}:`, 'chrome-extension:'].includes(new URL(event.url).protocol)) event.preventDefault()
+  })
 
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (!app.isPackaged && devUrl) {
@@ -71,6 +80,10 @@ if (app.requestSingleInstanceLock()) {
       if (!canceled && folder) void list.open(folder)
     })
     app.on('window-all-closed', list.stop)
+
+    const preview = createPreview(list.has)
+    ipcMain.handle(channels.preview, (_, path: unknown) => preview.open(String(path)))
+    protocol.handle(previewScheme, (request) => preview.respond(request.url))
 
     createWindow()
     app.on('activate', () => {

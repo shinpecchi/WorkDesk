@@ -1,8 +1,8 @@
-import { expect, test, type ElectronApplication } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { chmod, mkdir, mkdtemp, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { launch, withUserData } from './launch'
+import { answer, withApp, withUserData } from './launch'
 
 let base: string
 let folder: string
@@ -12,21 +12,6 @@ test.beforeEach(async () => {
   await mkdir(join(folder, '写真'), { recursive: true })
 })
 test.afterEach(() => rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }))
-
-/** フォルダを選ぶ窓の代わりに、決めた場所を返す。null は「やめる」 */
-const answer = (app: ElectronApplication, path: string | null) =>
-  app.evaluate(({ dialog }, chosen) => {
-    dialog.showOpenDialog = () => Promise.resolve({ canceled: chosen === null, filePaths: chosen === null ? [] : [chosen] })
-  }, path)
-
-async function withApp(userData: string, run: (app: ElectronApplication) => Promise<void>) {
-  const app = await launch(userData)
-  try {
-    await run(app)
-  } finally {
-    await app.close()
-  }
-}
 
 test('T1-01 T1-03 T1-17 T1-22 選んだフォルダの一覧が出て、次も同じフォルダで始まる', () =>
   withUserData(async (userData) => {

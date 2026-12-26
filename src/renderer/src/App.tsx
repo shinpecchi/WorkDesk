@@ -27,8 +27,8 @@ export function App() {
         <span aria-current="page">ファイル一覧</span>
       </nav>
       {notice !== 'none' && <p role="alert">{noticeText[notice]}</p>}
-      <main>{ready && <FileList view={view} />}</main>
-      <footer>{view.files.length > 0 && '見るだけです。ファイルは変わりません。　↑↓で選ぶ'}</footer>
+      {ready ? <FileList view={view} /> : <main />}
+      <footer>{view.files.length > 0 && '見るだけです。ファイルは変わりません。　↑↓で選ぶ・Escで中身を閉じる'}</footer>
     </>
   )
 }

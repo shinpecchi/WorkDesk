@@ -1,4 +1,4 @@
-import type { ListEvent } from './files'
+import type { ListEvent, Preview } from './files'
 
 /**
  * 起動したときの保存データの様子。
@@ -18,6 +18,8 @@ export interface WorkdeskApi {
   reloadFolder(): Promise<void>
   /** 一覧の知らせを受け取る。戻り値を呼ぶと、受け取りをやめる */
   onList(listener: (event: ListEvent) => void): () => void
+  /** 一覧にあるファイル1つの中身を読む */
+  preview(path: string): Promise<Preview>
 }
 
 /** main側と画面側のやり取りに使う名前 */
@@ -26,5 +28,6 @@ export const channels = {
   openLastFolder: 'files:open-last',
   chooseFolder: 'files:choose',
   reloadFolder: 'files:reload',
-  list: 'files:list'
+  list: 'files:list',
+  preview: 'files:preview'
 } as const

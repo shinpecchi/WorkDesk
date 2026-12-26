@@ -11,7 +11,8 @@ const api: WorkdeskApi = {
     const receive = (_: IpcRendererEvent, event: ListEvent) => listener(event)
     ipcRenderer.on(channels.list, receive)
     return () => void ipcRenderer.off(channels.list, receive)
-  }
+  },
+  preview: (path) => ipcRenderer.invoke(channels.preview, path)
 }
 
 contextBridge.exposeInMainWorld('workdesk', api)

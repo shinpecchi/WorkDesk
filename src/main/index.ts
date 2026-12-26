@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, protocol } from 'electron'
 import { join } from 'node:path'
 import { channels } from '../shared/api'
 import { previewScheme } from '../shared/files'
+import { followTheme } from './appIcon'
 import { createFileList } from './fileList'
 import { createPreview } from './preview'
 import { openStore } from './store'
@@ -28,6 +29,7 @@ function createWindow(): void {
     }
   })
 
+  followTheme(window)
   window.once('ready-to-show', () => window.show())
 
   // アプリの画面が、別のページに切り替わったり新しい窓を開いたりするのを止める

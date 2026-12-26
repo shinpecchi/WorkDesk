@@ -5,6 +5,8 @@ html, body, #root { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/1.55 'Yu Gothic UI', 'Meiryo UI', 'Noto Sans CJK JP', sans-serif; }
 #root { display: flex; flex-direction: column; }
 p { margin: 0; }
+/* 長い一覧に押されて、縮まないようにする */
+header, nav, footer, [role='alert'] { flex: none; }
 
 button { flex: none; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 12px; white-space: nowrap; cursor: pointer; }
 button:hover { background: var(--sel); }

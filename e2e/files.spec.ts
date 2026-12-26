@@ -124,6 +124,13 @@ test('T1-06 1,000個でも1秒以内に出始め、最後まで動かせる', ()
       expect(first).toBeLessThan(1000)
 
       await expect(page.getByText('1,000 件', { exact: true })).toBeVisible()
+      // 件数の行が、長い一覧に押されて縮んだり重なったりしない
+      const layout = await page.evaluate(() => {
+        const count = document.querySelector('.count')!
+        return { gap: document.querySelector('.table')!.getBoundingClientRect().top - count.getBoundingClientRect().bottom, hidden: count.scrollHeight - count.clientHeight }
+      })
+      expect(layout.gap).toBeGreaterThanOrEqual(8)
+      expect(layout.hidden).toBeLessThanOrEqual(1)
       expect(await page.getByRole('option').count()).toBeLessThan(60) // 見えている分だけを描く
       await page.getByRole('option').first().click()
       await page.keyboard.press('End')

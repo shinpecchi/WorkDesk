@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { applyEvent, dateText, firstView, moveTo, place, rowsInView, sizeText, type ListView } from './view'
 import { PreviewPane } from './PreviewPane'
+import type { QuickLook } from './quickLook'
 import './files.css'
 
 /** 1行の高さ。files.css の .file-row と合わせる */
@@ -35,7 +36,7 @@ export function FolderBar({ view }: { view: ListView }) {
   )
 }
 
-export function FileList({ view }: { view: ListView }) {
+export function FileList({ view, quickLook }: { view: ListView; quickLook: QuickLook }) {
   const [selected, setSelected] = useState<number | null>(null)
   // 別のフォルダを開くか読み直したら、選んだ印を外す
   const [opened, setOpened] = useState(view.opened)
@@ -44,21 +45,24 @@ export function FileList({ view }: { view: ListView }) {
     setSelected(null)
   }
 
-  useEffect(() => {
-    const close = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setSelected(null)
-    }
-    window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
-  }, [])
-
   const file = selected === null ? undefined : view.files[selected]
+  useEffect(() => {
+    const press = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setSelected(null)
+      // 押しっぱなしで、開く・閉じるを繰り返さない
+      const plain = !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey
+      if (event.key.toLowerCase() === 'q' && plain && file) quickLook.open(file.path)
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [file, quickLook])
+
   return (
     <div className="files">
       <main>
         <Content view={view} selected={selected} onSelect={setSelected} />
       </main>
-      {file && <PreviewPane file={file} onClose={() => setSelected(null)} />}
+      {file && <PreviewPane file={file} quickLook={quickLook} onClose={() => setSelected(null)} />}
     </div>
   )
 }

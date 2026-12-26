@@ -12,7 +12,8 @@ const sample = (): WorkdeskData => ({
     }
   ],
   logs: [],
-  lastFolder: 'C:\\見本'
+  lastFolder: 'C:\\見本',
+  quickLookPath: 'C:\\見本\\QuickLook.exe'
 })
 
 describe('保存データの形', () => {
@@ -30,6 +31,7 @@ describe('保存データの形', () => {
     ['延ばした回数がマイナス', (d) => (d.items[0].extendedCount = -1)],
     ['日時の形が違う', (d) => (d.activities[0].lastUsedAt = 'きのう')],
     ['前回のフォルダが空の文字', (d) => (d.lastFolder = '')],
+    ['QuickLookの場所が空の文字', (d) => (d.quickLookPath = '')],
     ['同じidが2つある', (d) => d.items.push(d.items[0])]
   ]
   it.each(broken)('壊れていると分かる: %s', (_, change) => {
@@ -55,6 +57,6 @@ describe('保存データの形', () => {
 
   it('版1のデータは、前回のフォルダがないものとして読める', () => {
     const { lastFolder: _, ...old } = sample()
-    expect(parseData({ ...old, version: 1 })).toEqual({ ok: true, data: { ...sample(), lastFolder: null } })
+    expect(parseData({ ...old, version: 1 })).toEqual({ ok: true, data: { ...sample(), lastFolder: null, quickLookPath: null } })
   })
 })

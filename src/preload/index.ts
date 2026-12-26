@@ -12,7 +12,10 @@ const api: WorkdeskApi = {
     ipcRenderer.on(channels.list, receive)
     return () => void ipcRenderer.off(channels.list, receive)
   },
-  preview: (path) => ipcRenderer.invoke(channels.preview, path)
+  preview: (path) => ipcRenderer.invoke(channels.preview, path),
+  quickLookState: () => ipcRenderer.invoke(channels.quickLookState),
+  openQuickLook: (path) => ipcRenderer.invoke(channels.openQuickLook, path),
+  chooseQuickLook: () => ipcRenderer.invoke(channels.chooseQuickLook)
 }
 
 contextBridge.exposeInMainWorld('workdesk', api)

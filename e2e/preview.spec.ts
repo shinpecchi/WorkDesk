@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -87,3 +87,67 @@ test('T1-10 画像とPDFを選ぶと右に中身が出る', () =>
         (await BrowserWindow.getAllWindows()[0]!.webContents.capturePage()).toPNG().toString('base64')), 'base64'))
     })
   ))
+
+/** 本物のQuickLookの代わりに、決めた答えを返す。開こうとしたファイルは opened に残る */
+const fakeQuickLook = (app: ElectronApplication, state: string, result = 'opened') =>
+  app.evaluate(({ ipcMain }, [state, result]) => {
+    const opened: string[] = []
+    Object.assign(globalThis, { opened })
+    const answers = {
+      'quicklook:state': () => state,
+      'quicklook:choose': () => 'ready',
+      'quicklook:open': (_: unknown, path: string) => (opened.push(path), result)
+    }
+    for (const [channel, reply] of Object.entries(answers)) {
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, reply)
+    }
+  }, [state, result])
+
+test('T1-26 QuickLookがあればボタンとQキーで開き、なければ今までどおり', () =>
+  withUserData(async (userData) => {
+    await writeFile(join(folder, '下書き.txt'), '今日作るもの')
+    await writeFile(join(folder, '予定.docx'), 'x')
+    await withApp(userData, async (app) => {
+      const page = await app.firstWindow()
+      const button = (name: string) => side(page).getByRole('button', { name, exact: true })
+      const opened = () => app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened)
+      const start = async (state: string, result?: string) => {
+        await fakeQuickLook(app, state, result)
+        await page.reload()
+        await row(page, '予定.docx').click()
+        await expect(side(page)).toContainText('表示できません')
+      }
+      await answer(app, folder)
+      await page.getByRole('button', { name: 'フォルダを選ぶ' }).click()
+      await expect(row(page, '予定.docx')).toBeVisible()
+
+      await start('unavailable')
+      await expect(side(page).getByRole('button')).toHaveText(['閉じる'])
+      await page.keyboard.press('q')
+      expect(await opened()).toEqual([])
+
+      await start('notFound')
+      await expect(button('QuickLook (Q)')).toHaveCount(0)
+      await page.screenshot({ path: 'test-results/quicklook-none.png' })
+      await button('QuickLookの場所を選ぶ').click()
+      await expect(button('QuickLook (Q)')).toBeVisible()
+
+      await start('ready')
+      await page.screenshot({ path: 'test-results/quicklook-word.png' })
+      await button('QuickLookで見る').click()
+      await row(page, '下書き.txt').click()
+      await expect(side(page)).toContainText('今日作るもの')
+      await page.keyboard.press('q')
+      await page.keyboard.press('Control+q')
+      await button('QuickLook (Q)').click()
+      await expect.poll(opened).toEqual(['予定.docx', '下書き.txt', '下書き.txt'].map((name) => join(folder, name)))
+      await page.screenshot({ path: 'test-results/quicklook-text.png' })
+
+      await start('ready', 'failed')
+      await page.keyboard.press('q')
+      await expect(side(page).getByRole('alert')).toHaveText('QuickLookを開けませんでした。')
+      await row(page, '下書き.txt').click()
+      await expect(side(page).getByRole('alert')).toHaveCount(0)
+    })
+  }))

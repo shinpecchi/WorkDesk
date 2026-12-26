@@ -1,7 +1,7 @@
 /** 保存データの形。部品どうしをつなぐ共通の約束（仕様書「7. データ」） */
 
 /** 形を変えたら1つ増やし、upgradeSteps に直し方を足す */
-export const currentVersion = 2
+export const currentVersion = 3
 
 const kinds = ['file', 'url'] as const
 const places = ['inbox', 'storage', 'desk', 'done'] as const
@@ -64,9 +64,11 @@ export interface WorkdeskData {
   logs: LogEntry[]
   /** 前回開いたフォルダ。まだなければ null */
   lastFolder: string | null
+  /** 自分で選んだ QuickLook.exe の場所。選んでいなければ null */
+  quickLookPath: string | null
 }
 
-export const emptyData = (): WorkdeskData => ({ version: currentVersion, activities: [], projects: [], items: [], logs: [], lastFolder: null })
+export const emptyData = (): WorkdeskData => ({ version: currentVersion, activities: [], projects: [], items: [], logs: [], lastFolder: null, quickLookPath: null })
 
 type Fields = Record<string, unknown>
 type Check = (value: unknown) => boolean
@@ -74,7 +76,8 @@ type Check = (value: unknown) => boolean
 export type UpgradeSteps = Record<number, (old: Fields) => Fields>
 
 const upgradeSteps: UpgradeSteps = {
-  1: (old) => ({ ...old, lastFolder: null })
+  1: (old) => ({ ...old, lastFolder: null }),
+  2: (old) => ({ ...old, quickLookPath: null })
 }
 
 const text: Check = (v) => typeof v === 'string'
@@ -121,7 +124,8 @@ const isData = shape<WorkdeskData>({
       after: shape<ItemState>(itemState)
     })
   ),
-  lastFolder: orNull(id)
+  lastFolder: orNull(id),
+  quickLookPath: orNull(id)
 })
 
 export type ParseResult = { ok: true; data: WorkdeskData } | { ok: false; reason: 'broken' | 'tooNew' }

@@ -35,3 +35,8 @@ export type Preview =
 
 /** 画像とPDFを、画面が読むときの行き先の種類。index.html の決まり（CSP）と合わせる */
 export const previewScheme = 'workdesk-file'
+
+/** ready: 使える / notFound: 見つからない / unavailable: Windows以外なので使えない */
+export type QuickLookState = 'ready' | 'notFound' | 'unavailable'
+/** notFound: QuickLookがない / missing: ファイルがない */
+export type QuickLookResult = 'opened' | 'notFound' | 'missing' | 'failed'

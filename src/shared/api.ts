@@ -1,4 +1,4 @@
-import type { ListEvent, Preview } from './files'
+import type { ListEvent, Preview, QuickLookResult, QuickLookState } from './files'
 
 /**
  * 起動したときの保存データの様子。
@@ -20,6 +20,12 @@ export interface WorkdeskApi {
   onList(listener: (event: ListEvent) => void): () => void
   /** 一覧にあるファイル1つの中身を読む */
   preview(path: string): Promise<Preview>
+  /** QuickLook（中身を大きく見せる別のアプリ）を使えるか */
+  quickLookState(): Promise<QuickLookState>
+  /** 一覧にあるファイル1つをQuickLookで開く。もう一度呼ぶと閉じる */
+  openQuickLook(path: string): Promise<QuickLookResult>
+  /** QuickLook.exe を選ぶ窓を出し、選ばれたら場所を覚える */
+  chooseQuickLook(): Promise<QuickLookState>
 }
 
 /** main側と画面側のやり取りに使う名前 */
@@ -29,5 +35,8 @@ export const channels = {
   chooseFolder: 'files:choose',
   reloadFolder: 'files:reload',
   list: 'files:list',
-  preview: 'files:preview'
+  preview: 'files:preview',
+  quickLookState: 'quicklook:state',
+  openQuickLook: 'quicklook:open',
+  chooseQuickLook: 'quicklook:choose'
 } as const

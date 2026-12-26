@@ -4,6 +4,8 @@
 
 今は**部品1（ファイル一覧）を作っている段階**です。フォルダを選ぶと、中のファイルが一覧で出ます。
 
+**[Windows用アプリをダウンロード（ZIP、約160MB）](https://github.com/shinpecchi/WorkDesk/releases/download/windows/Workdesk-windows.zip)**　開き方は下の「[Windowsで使う](#windowsで使う)」にあります。
+
 | 見るもの | 内容 |
 | --- | --- |
 | [仕様書](docs/spec.md) | 何を、どんな決まりで作るか |
@@ -19,18 +21,27 @@
 3. できたPull Requestを、書かれた手順で動かして確かめる（下の「試し方」を参照）
 4. 問題がなければ取り込む（Merge）
 
-## 試し方（Windows用アプリを受け取る）
+## Windowsで使う
 
-パソコンに何も入れずに、Windowsで動かせます。Pull Requestを出すたびに、GitHubがアプリを作ります。GitHubへのログインが必要です。
+インストールはいりません。GitHubへのログインもいりません。
 
-1. Pull Requestの「Checks」タブを開き、左の「テスト」を選ぶ
-2. 下の「Artifacts」（できたもの）にある `Workdesk-windows` を押して、ダウンロードする（14日で消えます）
-3. ダウンロードしたZIPを右クリックし、「すべて展開」を選ぶ
-4. 展開したフォルダの `Workdesk.exe` を開く
+1. [Workdesk-windows.zip](https://github.com/shinpecchi/WorkDesk/releases/download/windows/Workdesk-windows.zip) をダウンロードする
+2. ダウンロードしたZIPを右クリックし、「すべて展開」を選ぶ
+3. 展開したフォルダの `Workdesk.exe` を開く
+
+中身は、取り込み済み（main）の最新版です。自動では新しくならないので、新しくするときはもう一度ダウンロードします。前のWorkdeskは、先に閉じてください。
 
 - **必ずテスト専用のフォルダで試します**
 - 「WindowsによってPCが保護されました」と出ることがあります。作った人を証明する署名がないためです。このリポジトリから自分でダウンロードしたものなら、「詳細情報」→「実行」で開けます
 - 前回のフォルダなどの記録は、`%APPDATA%\workdesk` に残ります。展開したフォルダを捨てても、記録は消えません
+
+## 試し方（取り込む前のアプリを受け取る）
+
+Pull Requestを出すたびに、GitHubがアプリを作ります。GitHubへのログインが必要です。
+
+1. Pull Requestの「Checks」タブを開き、左の「テスト」を選ぶ
+2. 下の「Artifacts」（できたもの）にある `Workdesk-windows` を押して、ダウンロードする（14日で消えます）
+3. あとは、上の「Windowsで使う」の2から同じです
 
 ## 動かし方（Docker）
 

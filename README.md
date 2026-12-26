@@ -18,6 +18,20 @@
 3. できたPull Requestを、書かれた手順で動かして確かめる
 4. 問題がなければ取り込む（Merge）
 
+## 動かし方（Windows）
+
+[Node.js](https://nodejs.org/ja)（プログラムを動かす土台）のLTS版、24以上が必要です。
+
+1. このリポジトリをパソコンに取り込む
+2. そのフォルダでターミナルを開き、`npm install` を実行する（最初の1回だけ。数百MB使います）
+3. `npm run dev` を実行すると、Workdeskの画面が開く
+
+| 命令 | すること |
+| --- | --- |
+| `npm run dev` | 開発しながら動かす |
+| `npm run check` | 型の確認と自動テスト |
+| `npm run test:app` | 実際に画面を開くテスト |
+
 ## ライセンス
 
 MIT License（[LICENSE](LICENSE)）

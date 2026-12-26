@@ -63,6 +63,7 @@
 | `npm run check` | 型の確認と自動テスト |
 | `npm run test:app` | 実際に画面を開くテスト |
 | `npm run pack` | そのまま開けるアプリを `release/Workdesk` に作る |
+| `npm run icons` | `assets/icon` の絵（SVG）から、Windows用のアイコンを作り直す |
 
 ## ライセンス
 

@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:app": "npm run build && playwright test",
     "pack": "npm run build && node scripts/pack.mjs",
+    "icons": "electron scripts/icons.cjs",
     "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
@@ -27,6 +28,7 @@
     "electron-vite": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "resedit": "^3.1.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

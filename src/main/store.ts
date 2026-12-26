@@ -90,6 +90,11 @@ export class Store {
     this.#queue = result.catch(() => undefined) // 1回失敗しても、次の保存はできる
     return result
   }
+
+  /** 頼まれた保存が、失敗も含めて全部終わるまで待つ */
+  async settled(): Promise<void> {
+    await this.#queue
+  }
 }
 
 class StoreFiles {

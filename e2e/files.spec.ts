@@ -57,6 +57,30 @@ test('T1-01 T1-03 T1-17 T1-22 選んだフォルダの一覧が出て、次も�
     expect((await look()).filter(([name]) => String(name).includes('.'))).toEqual(before.filter(([name]) => String(name).includes('.')))
   }))
 
+test('フォルダを選んですぐ閉じても、次に開いたときに覚えている', () =>
+  withUserData(async (userData) => {
+    await withApp(userData, async (app) => {
+      // 保存に時間がかかるパソコンの代わりに、ファイルを開く処理を遅らせる
+      await app.evaluate(() => {
+        const files = process.getBuiltinModule('node:fs/promises')
+        const open = files.open
+        files.open = async (...args) => {
+          await new Promise((resolve) => setTimeout(resolve, 500))
+          return open(...args)
+        }
+        process.getBuiltinModule('node:module').syncBuiltinESMExports()
+      })
+      const page = await app.firstWindow()
+      await answer(app, folder)
+      await page.getByRole('button', { name: 'フォルダを選ぶ' }).click()
+      await expect(page.getByText('ファイルがありません')).toBeVisible()
+    })
+    await withApp(userData, async (app) => {
+      const page = await app.firstWindow()
+      await expect(page.getByText('ファイルがありません')).toBeVisible()
+    })
+  }))
+
 test('T1-02 T1-18 空のフォルダと、なくなったフォルダを知らせる', () =>
   withUserData(async (userData) => {
     await withApp(userData, async (app) => {

@@ -4,7 +4,7 @@
 
 今は**部品1（ファイル一覧）を作っている段階**です。フォルダを選ぶと、中のファイルが一覧で出ます。
 
-**[Windows用アプリをダウンロード（ZIP、約160MB）](https://github.com/shinpecchi/WorkDesk/releases/download/windows/Workdesk-windows.zip)**　開き方は下の「[Windowsで使う](#windowsで使う)」にあります。
+**[Windows用アプリをダウンロード（ZIP、約160MB）](https://github.com/shinpecchi/WorkDesk/releases/latest/download/Workdesk-windows.zip)**　開き方は下の「[Windowsで使う](#windowsで使う)」にあります。
 
 | 見るもの | 内容 |
 | --- | --- |
@@ -25,11 +25,13 @@
 
 インストールはいりません。GitHubへのログインもいりません。
 
-1. [Workdesk-windows.zip](https://github.com/shinpecchi/WorkDesk/releases/download/windows/Workdesk-windows.zip) をダウンロードする
+1. [Workdesk-windows.zip](https://github.com/shinpecchi/WorkDesk/releases/latest/download/Workdesk-windows.zip) をダウンロードする
 2. ダウンロードしたZIPを右クリックし、「すべて展開」を選ぶ
 3. 展開したフォルダの `Workdesk.exe` を開く
 
-中身は、取り込み済み（main）の最新版です。自動では新しくならないので、新しくするときはもう一度ダウンロードします。前のWorkdeskは、先に閉じてください。
+いつも一番新しい版が落ちてきます。前の版は[Releases](https://github.com/shinpecchi/WorkDesk/releases)に残っています。mainに取り込んでテストに合格するたびに、v1.0.0、v1.0.1のように番号が1つ増えます。
+
+アプリは自動では新しくならないので、新しくするときはもう一度ダウンロードします。前のWorkdeskは、先に閉じてください。
 
 - **必ずテスト専用のフォルダで試します**
 - 「WindowsによってPCが保護されました」と出ることがあります。作った人を証明する署名がないためです。このリポジトリから自分でダウンロードしたものなら、「詳細情報」→「実行」で開けます

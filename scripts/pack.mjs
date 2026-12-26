@@ -1,6 +1,7 @@
 /**
  * そのまま開けるアプリを release/Workdesk に作る（先に npm run build が必要）。
  * Electron本体の写しに、Workdeskのコードを添えるだけ。動かしたOS用のものができる。
+ * 公開するときは、版の番号を WORKDESK_VERSION で渡す。
  */
 import { cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
@@ -25,7 +26,8 @@ await rename(join(target, program), renamed)
 
 const app = join(target, 'resources', 'app')
 await cp('out', join(app, 'out'), { recursive: true })
-const { name, version, type, main } = JSON.parse(await readFile('package.json', 'utf8'))
+const { name, version: draft, type, main } = JSON.parse(await readFile('package.json', 'utf8'))
+const version = process.env.WORKDESK_VERSION || draft
 await writeFile(join(app, 'package.json'), JSON.stringify({ name, version, type, main }, null, 2))
 if (renamed.endsWith('.exe')) await brand(renamed, version)
 console.log(`${target} を作りました`)
@@ -40,7 +42,9 @@ async function brand(path, version) {
   if (!group || !info) throw new Error('exeのアイコンか名前の情報が見つかりません')
   Resource.IconGroupEntry.replaceIconsForResource(resources.entries, group.id, group.lang, icons)
   for (const language of info.getAllLanguagesForStringValues()) {
-    info.setStringValues(language, { ProductName: 'Workdesk', FileDescription: 'Workdesk', InternalName: 'Workdesk', OriginalFilename: 'Workdesk.exe', ProductVersion: version })
+    info.setStringValues(language, { ProductName: 'Workdesk', FileDescription: 'Workdesk', InternalName: 'Workdesk', OriginalFilename: 'Workdesk.exe' })
+    info.setFileVersion(version, language.lang)
+    info.setProductVersion(version, language.lang)
   }
   info.outputToResourceEntries(resources.entries)
   resources.outputResource(exe)

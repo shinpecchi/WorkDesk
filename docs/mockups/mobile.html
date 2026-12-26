@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Workdesk スマホ版</title>
+<meta name="claude:search" content="ファイルを保管場所から出し、作業台で使い、最後に作業台を空にするスマホ向けWebアプリの試作。ファイルを入れる、活動に分ける、出す、続きや完了をつける、片付ける操作を見本データで試せる。白とグレーを細い線の枠で区切り、大事なボタンだけ濃いオレンジにした、フロー図のようなシンプルな画面。ファイル整理、タスク管理、GTDのモックアップ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1a19);--ink:light-dark(#2a2725,#f2eeea);--sub:light-dark(#69625d,#b8afa8);--line:light-dark(#dedad6,#3d3936);--key:light-dark(#c2410c,#e2632c);--main:var(--key);--mline:var(--key);--mink:light-dark(#ffffff,#1b0d05);--in:var(--desk);--iline:var(--slot);--iink:var(--ink);--desk:light-dark(#e8e8e6,#2c2b2a);--slot:light-dark(#a9a7a3,#6a6764);--soft:light-dark(#f4f4f2,#242322);--paper:light-dark(#ffffff,#2a2725)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1{font-size:28px;line-height:1.25;margin:0;font-weight:700}h2{font-size:17px;margin:28px 0 8px;font-weight:700}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--slot);background:var(--paper);border-radius:8px;padding:8px 16px;cursor:pointer}
+button.key{background:var(--main);border-color:var(--mline);color:var(--mink);font-weight:700}button.in{background:var(--in);border-color:var(--iline);color:var(--iink);font-weight:700}
+button.plain{border:0;background:none;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+small,.sub{font-size:14px;color:var(--sub)}
+input,textarea,select{width:100%;min-height:44px;border:1px solid var(--sub);border-radius:6px;background:var(--paper);padding:8px 12px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:480px;margin:auto;min-height:100%;padding:24px 20px 120px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+.go{display:block;width:100%;text-align:left;border:1px solid var(--mline);border-radius:8px;background:var(--main);color:var(--mink);padding:16px}
+.go b{display:block;font-size:19px;line-height:1.4;margin:2px 0 10px}.go span{display:block;font-size:14px}.go em{font-style:normal;font-weight:500;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two button{text-align:left;padding:12px 14px}.two button:not(.key),.acts button:not(.key){background:var(--soft)}.two b,.two small{display:block}
+.row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.board{border:1px solid var(--slot);border-radius:12px;padding:12px;background:var(--soft);display:grid;gap:10px}
+.paper,.slot{display:block;width:100%;min-height:80px;border-radius:8px;padding:14px 16px;text-align:left}
+.paper{background:var(--paper);border:1px solid var(--slot)}.paper b,.paper small,.item b,.item small{display:block}
+.slot{border:1px dashed var(--slot);display:grid;place-items:center;color:var(--sub);font-size:14px}
+.fridge{margin-top:18px;display:grid;gap:8px}
+.item{display:flex;gap:10px;align-items:center;border:1px solid var(--slot);border-radius:8px;padding:8px 10px 8px 14px;background:var(--soft)}
+.item .name{flex:1;border:0;background:none;text-align:left;padding:4px 0}.item b{overflow-wrap:anywhere}
+.box{background:var(--in);border:1px solid var(--iline);border-radius:12px;padding:0 12px 12px;margin-top:18px;display:grid;gap:8px;color:var(--iink)}.box h2{margin:10px 2px 0}.box .item{border-color:var(--iline);background:var(--paper);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{padding:6px 14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:grid;gap:10px;margin-top:18px}.acts button{min-height:56px;text-align:left}.acts small{display:block;color:inherit}
+.pre{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding:14px;margin:14px 0;overflow-wrap:anywhere}
+.log{list-style:none;margin:0;padding:0}.log li{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line)}
+nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;gap:4px;padding:8px 12px 14px}
+nav button:not(.key){border:0}nav button{padding:6px 2px;min-height:50px}nav [aria-current=page]{font-weight:700;box-shadow:inset 0 -3px 0 var(--key)}
+dialog{width:100%;max-width:480px;max-height:88%;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);padding:22px 20px 26px}dialog::backdrop{background:#0008}
+#say{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 14px;display:flex;gap:14px;align-items:center;z-index:3}#say:empty{display:none}#say button{background:none;border:0;padding:4px;text-decoration:underline;color:inherit}
+</style>
+<main id="app"></main>
+<nav aria-label="画面の切り替え"><div id="tabs"></div></nav>
+<dialog id="sheet" aria-label="詳細"></dialog>
+<div id="say" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='workdesk-mobile-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ACT=['電子工作クラブ','学校DX','アプリ開発','ゲーム記録'],KIND=['文章','コード','画像','リンク'];
+const seed=()=>({tab:'home',filter:'',q:'',log:[],files:[
+{id:1,name:'配布資料の下書き',kind:'文章',act:ACT[0],at:'board',next:'表紙の見出しを書く',body:'次回の電子工作で配る資料。\n1. 今日作るもの\n2. 使う部品\n3. なぜ光るのか'},
+{id:2,name:'回路の写真',kind:'画像',act:ACT[0],at:'board',next:'',body:'LEDと抵抗をつないだ回路の写真。資料の2ページ目に使う。'},
+{id:3,name:'前回の資料',kind:'文章',act:ACT[0],at:'fridge',next:'',body:'前回配った資料。書き方の見本にする。'},
+{id:4,name:'フォーム設計書',kind:'文章',act:ACT[1],at:'fridge',next:'集計の方法を決める',body:'Googleフォームの入力項目と、回答データの管理方法。'},
+{id:5,name:'画面の下書き',kind:'コード',act:ACT[2],at:'fridge',next:'ボタンの位置を直す',body:'<h1>ホーム</h1>\n<button>続きから始める</button>'},
+{id:6,name:'スコアのまとめ',kind:'文章',act:ACT[3],at:'fridge',next:'',body:'12月に遊んだ曲と、更新できた記録。'},
+{id:7,name:'AIと考えた活動案',kind:'文章',act:'',at:'box',next:'',body:'スマホのチャットAIで作った、次の活動の案。'},
+{id:8,name:'参考にするページ',kind:'リンク',act:'',at:'box',next:'',body:'https://example.com'}]});
+let S,undo=null,timer,open=null;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.files)return s}catch{}return seed()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const at=p=>S.files.filter(f=>f.at===p),F=id=>S.files.find(f=>f.id===+id);
+const say=(t,u)=>{clearTimeout(timer);$('say').innerHTML=`<span>${esc(t)}</span>${u?'<button data-a="undo">元に戻す</button>':''}`;timer=setTimeout(()=>$('say').textContent='',u?7000:3500)};
+const mark=()=>undo=JSON.stringify(S);
+const note=(f,t)=>{const d=new Date();S.log.unshift({d:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,n:f.name,t})};
+const move=(f,p)=>{S.files=[f,...S.files.filter(x=>x!==f)];f.at=p};
+const V={
+home(){const c=at('board').find(f=>f.next)||at('board')[0]||at('fridge').find(f=>f.next),box=at('box').length;
+const oth=ACT.filter(a=>a!==c?.act).map(a=>[a,at('fridge').find(f=>f.act===a)]).filter(x=>x[1]).slice(0,2);
+return `<div class="top"><h1>今日の続き</h1></div>
+${c?`<button class="go" data-a="start" data-id="${c.id}"><span>${esc(c.act)}</span><b>${esc(c.name)}</b><span>次の一手</span><em>${esc(c.next||'開いて、続きを決める')}</em></button>`:`<button class="go" data-a="tab" data-v="fridge"><b>続きはありません</b><em>保管場所から1つ出す</em></button>`}
+${oth.length?`<h2>ほかの活動</h2><div class="two">${oth.map(([a,f])=>`<button data-a="act" data-v="${esc(a)}"><b>${esc(a)}</b><small>${esc(f.next||f.name)}</small></button>`).join('')}</div>`:''}
+${box?`<h2>届いたもの</h2><button class="row in" data-a="act" data-v=""><span>まだ活動を決めていないもの</span><b>${box}件</b></button>`:''}
+<h2>最近の記録</h2>${S.log.length?`<ul class="log">${S.log.slice(0,3).map(l=>`<li>${esc(l.t)}：${esc(l.n)} <small>${esc(l.d)}</small></li>`).join('')}</ul>`:'<p class="sub">状態をつけると、ここに自動で残ります。</p>'}
+<p class="sub" style="margin-top:28px">中身は見本です。実際のファイルにはつながっていません。</p><button class="plain" data-a="reset">見本を最初に戻す</button>`},
+board(){const b=at('board');return `<div class="top"><h1>作業台</h1><span class="sub">${b.length?`${b.length}つ出ています`:'いつでも使えます'}</span></div>
+<div class="board">${b.length?b.map(f=>`<button class="paper" data-a="open" data-id="${f.id}"><b>${esc(f.name)}</b><small>${esc(f.act)}・${esc(f.kind)}${f.next?`<br>次：${esc(f.next)}`:''}</small></button>`).join(''):''}${Array.from({length:Math.max(0,3-b.length)},()=>'<div class="slot">空き</div>').join('')}</div>${b.length?'':'<div class="acts" style="margin-top:20px"><button class="key" data-a="tab" data-v="fridge">保管場所から出す</button></div>'}
+${b.length>3?'<p class="sub" style="margin-top:20px">少し多めです。使わないものは戻しませんか。</p>':''}
+${b.length?`<div class="acts" style="margin-top:28px"><button class="key" data-a="tab" data-v="clear">今日はここまで<small>残りの行き先を決めて、作業台を空にする</small></button></div>`:''}`},
+fridge(){const box=at('box'),q=S.q.trim().toLowerCase(),l=S.files.filter(f=>(f.at==='fridge'||f.at==='plate')&&(!S.filter||f.act===S.filter)&&(!q||(f.name+f.body+f.act).toLowerCase().includes(q)));
+return `<div class="top"><h1>保管場所</h1><span class="sub">全部ここにあります</span></div>
+<input id="q" type="search" aria-label="保管場所の中を探す" placeholder="名前や中身で探す" value="${esc(S.q)}">
+<div class="chips">${['',...ACT].map(a=>`<button data-a="filter" data-v="${esc(a)}" aria-pressed="${S.filter===a}">${esc(a||'すべて')}</button>`).join('')}</div>
+${box.length&&!S.filter&&!q?`<section class="box"><h2>受け取り箱</h2>${box.map(f=>`<div class="item"><button class="name" data-a="open" data-id="${f.id}"><b>${esc(f.name)}</b><small>${esc(f.kind)}</small></button><button data-a="open" data-id="${f.id}">分ける</button></div>`).join('')}</section>`:''}
+<section class="fridge">${l.length?l.map(f=>`<div class="item"><button class="name" data-a="open" data-id="${f.id}"><b>${esc(f.name)}</b><small>${esc(f.act)}${f.at==='plate'?'・完成':''}${f.next?`<br>次：${esc(f.next)}`:''}</small></button><button data-a="out" data-id="${f.id}" aria-label="${esc(f.name)}を出す">出す</button></div>`).join(''):'<p style="padding:20px 0 8px">見つかりませんでした。</p>'}</section>`},
+clear(){const b=at('board'),f=b[0];if(!f)return `<div class="top"><h1>作業台が空になりました</h1></div><div class="board">${'<div class="slot">空き</div>'.repeat(3)}</div><div class="acts" style="margin-top:28px"><button class="key" data-a="tab" data-v="home">ホームに戻る</button></div>`;
+return `<div class="top"><h1>どこに置きますか</h1><span class="sub">残り${b.length}つ</span></div>
+<div class="board" style="min-height:0"><div class="paper"><b>${esc(f.name)}</b><small>${esc(f.act)}・${esc(f.kind)}</small></div></div>
+<label for="next" style="margin-top:26px">次の一手（続きがあるときだけ）</label><input id="next" value="${esc(f.next)}" placeholder="例：見出しを3つ考える">
+<div class="acts"><button class="key" data-a="back" data-id="${f.id}">保管場所に戻す<small>また使うもの</small></button><button data-a="plate" data-id="${f.id}">完成にする<small>保管場所に「完成」として残る</small></button><button data-a="trash" data-id="${f.id}">捨てる<small>もう使わないもの</small></button></div>
+<button class="plain" data-a="tab" data-v="board">作業台に戻る</button>`}};
+const TABS=[['home','ホーム'],['board','作業台'],['fridge','保管場所']];
+const draw=()=>{$('app').innerHTML=V[S.tab]();$('tabs').innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-v="${k}" ${S.tab===k||(k==='board'&&S.tab==='clear')?'aria-current="page"':''}>${n}</button>`).join('')+'<button class="key" data-a="add">入れる</button>';save()};
+const opts=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+const show=h=>{$('sheet').innerHTML=h;if(!$('sheet').open)$('sheet').showModal()};
+const detail=f=>{open=f.id;show(`<h1 style="font-size:23px">${esc(f.name)}</h1><small>${esc(f.act||'活動はまだ決めていません')}・${esc(f.kind)}</small><div class="pre">${esc(f.body||'中身はまだありません')}</div>
+${f.at==='box'?`<label for="act">どの活動のものですか</label><select id="act">${opts(ACT)}</select><div class="acts"><button class="key" data-a="sort" data-id="${f.id}">保管場所に入れる</button><button data-a="trash" data-id="${f.id}">捨てる</button></div>`:
+f.at==='board'?`<button style="width:100%" data-a="tool">いつものツールで開く</button><label for="next">次の一手</label><input id="next" value="${esc(f.next)}" placeholder="次にすることを1つ"><div class="two" style="margin-top:14px"><button data-a="more" data-id="${f.id}"><b>続きあり</b></button><button class="key" data-a="plate" data-id="${f.id}"><b>完了</b></button></div>`:
+`<div class="acts"><button class="key" data-a="out" data-id="${f.id}">作業台に出す</button></div>`}
+<button class="plain" data-a="close">閉じる</button>`)};
+const A={
+tab(v){S.tab=v;scrollTo(0,0)},act(v){S.tab='fridge';S.filter=v;S.q='';scrollTo(0,0)},filter(v){S.filter=v},
+open(_,f){detail(f)},close(){$('sheet').close()},
+start(_,f){move(f,'board');S.tab='board';scrollTo(0,0)},
+out(_,f){mark();move(f,'board');$('sheet').close();say('作業台に出しました',1)},
+tool(){say('試作のため、ツールは開きません')},
+more(_,f){const n=$('next').value.trim();if(!n){$('next').focus();return say('次の一手を1つ書いてください')}mark();f.next=n;note(f,'続きあり');$('sheet').close();say('記録しました',1)},
+back(_,f){mark();f.next=$('next').value.trim();move(f,'fridge');note(f,f.next?'続きあり':'戻した');say('保管場所に戻しました',1)},
+plate(_,f){mark();f.next='';move(f,'plate');note(f,'完了');$('sheet').close();say('完成です。保管場所にも残っています',1)},
+trash(_,f){mark();move(f,'trash');note(f,'捨てた');$('sheet').close();say('捨てました',1)},
+sort(_,f){mark();f.act=$('act').value;move(f,'fridge');$('sheet').close();say(`${f.act}に入れました`,1)},
+add(){open=null;show(`<h1 style="font-size:23px">受け取り箱に入れる</h1><p class="sub">活動は後で決められます。</p><label for="nm">名前</label><input id="nm"><label for="kd">種類</label><select id="kd">${opts(KIND)}</select><label for="bd">中身かリンク</label><textarea id="bd" rows="4" placeholder="チャットAIの回答を貼り付ける"></textarea><div class="acts"><button class="key" data-a="put">入れる</button></div><button class="plain" data-a="close">閉じる</button>`)},
+put(){const n=$('nm').value.trim(),b=$('bd').value.trim();if(!n&&!b){$('nm').focus();return say('名前か中身を書いてください')}mark();S.files.unshift({id:Math.max(0,...S.files.map(f=>f.id))+1,name:n||b.split('\n')[0].slice(0,20),kind:$('kd').value,act:'',at:'box',next:'',body:b});$('sheet').close();say('受け取り箱に入れました',1)},
+undo(){if(undo){const t=S.tab;S=JSON.parse(undo);S.tab=t;undo=null;$('say').textContent=''}},
+reset(){mark();S=seed();say('見本を最初に戻しました',1)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;A[b.dataset.a](b.dataset.v,F(b.dataset.id));if(!['open','close','tool','add'].includes(b.dataset.a))draw()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;if(!e.isComposing){draw();$('q').focus();$('q').setSelectionRange(p,p)}}});
+document.addEventListener('compositionend',e=>{if(e.target.id==='q'){S.q=e.target.value;draw();$('q').focus()}});
+const IDS=['next','act','nm','kd','bd'];
+const start=d=>{S=d?.S||load();draw();if(d?.sheet==='add')A.add();else if(d?.sheet&&F(d.sheet))detail(F(d.sheet));for(const[i,v]of d?.v||[])if($(i))$(i).value=v};
+window.claude?.hot?.snapshot(()=>({S,sheet:$('sheet').open?(open||'add'):0,v:IDS.filter($).map(i=>[i,$(i).value])}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

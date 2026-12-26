@@ -1,6 +1,9 @@
 .folder { flex: 1; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 長い一覧や中身に押されて、縮まないようにする */
-.count, .skipped, .preview-head { flex: none; }
+.search, .count, .skipped, .preview-head { flex: none; }
+.search { width: 100%; padding: 7px 10px; font: inherit; font-size: 14px; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; }
+.search::-webkit-search-cancel-button { filter: grayscale(1); }
+.search::placeholder { color: var(--sub); opacity: 1; }
 .count { color: var(--sub); font-size: 12.5px; }
 .skipped { font-size: 12.5px; }
 .skipped summary { cursor: pointer; }
@@ -13,7 +16,9 @@
 .table { overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .file-head, .file-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 96px; gap: 10px; padding: 6px 14px; border-bottom: 1px solid var(--line); }
 .file-head { position: sticky; top: 0; height: 33px; z-index: 1; background: var(--panel); color: var(--sub); font-size: 12.5px; font-weight: 600; }
-.file-head span + span, .file-row > span + span { text-align: right; font-variant-numeric: tabular-nums; }
+.file-head button { padding: 0; font-weight: 600; text-align: left; background: none; border: 0; border-radius: 2px; }
+.file-head button:hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.file-head button + button, .file-row > span + span { text-align: right; font-variant-numeric: tabular-nums; }
 .rows { position: relative; outline: none; }
 .table:has(.rows:focus-visible) { outline: 2px solid var(--key); outline-offset: 1px; }
 .file-row { position: absolute; left: 0; right: 0; height: 53px; cursor: default; }

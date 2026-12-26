@@ -57,6 +57,15 @@ describe('ふだんの保存', () => {
     expect((await read(main())).projects.map((p) => p.id)).toEqual(Array.from({ length: 20 }, (_, i) => `p${i}`))
   })
 
+  it('頼んだ保存が全部終わるまで待てる。途中で失敗しても待ち続けない', async () => {
+    const { store } = await openStore(dir)
+    void store.update(named('1回目'))
+    store.update((d) => ({ ...d, items: undefined }) as never).catch(() => undefined)
+    void store.update(named('最後'))
+    await store.settled()
+    expect(nameOf(await read(main()))).toBe('最後')
+  })
+
   it('形の違うデータは保存せず、その後の保存はできる', async () => {
     const { store } = await openStore(dir)
     await store.update(named('正しい'))

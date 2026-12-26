@@ -83,6 +83,18 @@ if (app.requestSingleInstanceLock()) {
     })
     app.on('window-all-closed', list.stop)
 
+    // 保存の途中で終わると、最後の変更を忘れてしまうため、書き終えてから終わる
+    let saved = false
+    app.on('will-quit', (event) => {
+      if (saved) return
+      event.preventDefault()
+      void store.settled().then(() => {
+        saved = true
+        // 止めた処理が済む前に頼むと無視されるので、1つ後に回す
+        setImmediate(() => app.quit())
+      })
+    })
+
     const preview = createPreview(list.has)
     ipcMain.handle(channels.preview, (_, path: unknown) => preview.open(String(path)))
     protocol.handle(previewScheme, (request) => preview.respond(request.url))

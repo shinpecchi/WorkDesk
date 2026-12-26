@@ -29,3 +29,31 @@ jobs:
           path: release/Workdesk
           if-no-files-found: error
           retention-days: 14
+
+  # mainに取り込まれ、テストに合格したアプリだけを、READMEのリンクから落とせるようにする
+  release:
+    if: github.event_name == 'push'
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Workdesk-windows
+          path: Workdesk
+      - run: zip -qr Workdesk-windows.zip Workdesk
+      - name: 置いてあるアプリを新しいものに替える
+        run: |
+          notes="mainの最新版です（${GITHUB_SHA::7}）。mainが変わるたびに、自動で新しくなります。開発の途中のものなので、テスト専用のフォルダで試してください。"
+          if gh release view windows > /dev/null 2>&1; then
+            gh release upload windows Workdesk-windows.zip --clobber
+            gh release edit windows --notes "$notes"
+          else
+            gh release create windows Workdesk-windows.zip --target "$GITHUB_SHA" --title "Workdesk（Windows用）" --notes "$notes"
+          fi

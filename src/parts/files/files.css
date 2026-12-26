@@ -1,4 +1,6 @@
 .folder { flex: 1; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 長い一覧や中身に押されて、縮まないようにする */
+.count, .skipped, .preview-head { flex: none; }
 .count { color: var(--sub); font-size: 12.5px; }
 .skipped { font-size: 12.5px; }
 .skipped summary { cursor: pointer; }

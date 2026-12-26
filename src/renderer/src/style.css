@@ -1,11 +1,21 @@
-/* 仮の見た目。配色はIssue #1で決まってから反映する */
-:root {
-  font-family: 'Yu Gothic UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  color: #2b2b2b;
-  background: #fff;
-}
-body { margin: 0; }
-.frame { margin: 24px; padding: 24px; border: 1px solid #c9c9c9; border-radius: 8px; }
-h1 { margin: 0 0 8px; font-size: 20px; }
-p { margin: 0; line-height: 1.7; }
-.note { margin-top: 16px; font-size: 13px; color: #666; }
+/* 並びと寸法は docs/mockups/files.png、色は仕様書「8. 見た目」に合わせる */
+:root { --bg: #f5f5f2; --panel: #fff; --ink: #1c1c1a; --sub: #62625c; --line: #d6d6d0; --edge: #a3a39f; --sel: #e8e8e4; --key: #c2410c; }
+* { box-sizing: border-box; min-width: 0; min-height: 0; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13.5px/1.55 'Yu Gothic UI', 'Meiryo UI', 'Noto Sans CJK JP', sans-serif; }
+#root { display: flex; flex-direction: column; }
+p { margin: 0; }
+
+button { flex: none; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 12px; white-space: nowrap; cursor: pointer; }
+button:hover { background: var(--sel); }
+button.key { background: var(--key); border-color: var(--key); color: #fff; font-weight: 600; }
+button.key:hover { background: #9a3412; }
+:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+header { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 15px; }
+nav { display: flex; gap: 2px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav [aria-current] { padding: 9px 14px; font-weight: 600; border-bottom: 2px solid var(--key); }
+main { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; }
+footer { min-height: 39px; padding: 9px 18px; background: var(--panel); border-top: 1px solid var(--line); color: var(--sub); font-size: 12.5px; }
+[role='alert'] { padding: 8px 18px; background: var(--panel); border-bottom: 1px solid var(--line); font-weight: 600; }

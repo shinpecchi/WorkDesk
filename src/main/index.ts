@@ -1,6 +1,7 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { join } from 'node:path'
 import { channels } from '../shared/api'
+import { createFileList } from './fileList'
 import { openStore } from './store'
 
 function createWindow(): void {
@@ -36,8 +37,6 @@ function createWindow(): void {
   }
 }
 
-ipcMain.handle(channels.getVersion, () => app.getVersion())
-
 // 2つ同時に動くと、保存データを互いに上書きしてしまうため、1つだけにする
 if (app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
@@ -47,8 +46,31 @@ if (app.requestSingleInstanceLock()) {
   })
 
   void app.whenReady().then(async () => {
-    const { notice } = await openStore(join(app.getPath('userData'), 'data'))
+    const { store, notice } = await openStore(join(app.getPath('userData'), 'data'))
     ipcMain.handle(channels.getStoreNotice, () => notice)
+
+    const list = createFileList(store, (event) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channels.list, event)
+    })
+    const openLast = () => {
+      const folder = list.last()
+      if (folder !== null) void list.open(folder)
+      return folder !== null
+    }
+    ipcMain.handle(channels.openLastFolder, openLast)
+    ipcMain.handle(channels.reloadFolder, () => void openLast())
+    ipcMain.handle(channels.chooseFolder, async (event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      if (!window) return
+      const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+        title: '見たいフォルダを選ぶ',
+        defaultPath: list.last() ?? app.getPath('documents'),
+        properties: ['openDirectory']
+      })
+      const [folder] = filePaths
+      if (!canceled && folder) void list.open(folder)
+    })
+    app.on('window-all-closed', list.stop)
 
     createWindow()
     app.on('activate', () => {

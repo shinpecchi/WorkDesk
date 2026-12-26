@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { FileList, FolderBar, useFileList } from '../../parts/files/FileList'
 import type { StoreNotice } from '../../shared/api'
 
 const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
@@ -9,20 +10,25 @@ const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
 }
 
 export function App() {
-  const [version, setVersion] = useState('')
   const [notice, setNotice] = useState<StoreNotice>('none')
+  const { view, ready } = useFileList()
 
   useEffect(() => {
-    void window.workdesk.getVersion().then(setVersion)
     void window.workdesk.getStoreNotice().then(setNotice)
   }, [])
 
   return (
-    <main className="frame">
-      <h1>Workdesk</h1>
+    <>
+      <header>
+        <h1>Workdesk</h1>
+        <FolderBar view={view} />
+      </header>
+      <nav>
+        <span aria-current="page">ファイル一覧</span>
+      </nav>
       {notice !== 'none' && <p role="alert">{noticeText[notice]}</p>}
-      <p>準備ができました。ここに部品を1つずつ足していきます。</p>
-      {version && <p className="note">バージョン {version}</p>}
-    </main>
+      <main>{ready && <FileList view={view} />}</main>
+      <footer>{view.files.length > 0 && '見るだけです。ファイルは変わりません。　↑↓で選ぶ'}</footer>
+    </>
   )
 }

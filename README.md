@@ -9,7 +9,7 @@
 | [仕様書](docs/spec.md) | 何を、どんな決まりで作るか |
 | [テストケース](docs/test-cases.md) | 正しく動いているかの確かめ方 |
 | [スマホ版のモックアップ](docs/mockups/mobile.html) | 使い心地を試すための見本 |
-| [ファイル一覧の画面の案](docs/mockups/files.png) | 部品1の見た目の案（確認待ち） |
+| [ファイル一覧の画面の案](docs/mockups/files.png) | 部品1の見た目（決定） |
 | [配色の案](docs/mockups/color-gray.png) | グレーを基本にした案（確認待ち） |
 
 ## 進め方

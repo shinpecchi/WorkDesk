@@ -11,7 +11,8 @@ const sample = (): WorkdeskData => ({
       place: 'desk', nextStep: '表紙を作る', mark: 'keep', reviewMonth: '2027-03', extendedCount: 0
     }
   ],
-  logs: []
+  logs: [],
+  lastFolder: 'C:\\見本'
 })
 
 describe('保存データの形', () => {
@@ -28,6 +29,7 @@ describe('保存データの形', () => {
     ['見直す年月の形が違う', (d) => (d.items[0].reviewMonth = '2027-13')],
     ['延ばした回数がマイナス', (d) => (d.items[0].extendedCount = -1)],
     ['日時の形が違う', (d) => (d.activities[0].lastUsedAt = 'きのう')],
+    ['前回のフォルダが空の文字', (d) => (d.lastFolder = '')],
     ['同じidが2つある', (d) => d.items.push(d.items[0])]
   ]
   it.each(broken)('壊れていると分かる: %s', (_, change) => {
@@ -49,5 +51,10 @@ describe('保存データの形', () => {
     const steps = { [currentVersion - 1]: (d: Record<string, unknown>) => ({ ...d, logs: [] }) }
     expect(parseData({ ...old, version: currentVersion - 1 }, steps)).toEqual({ ok: true, data: sample() })
     expect(parseData({ ...old, version: currentVersion - 1 }, {})).toEqual({ ok: false, reason: 'broken' })
+  })
+
+  it('版1のデータは、前回のフォルダがないものとして読める', () => {
+    const { lastFolder: _, ...old } = sample()
+    expect(parseData({ ...old, version: 1 })).toEqual({ ok: true, data: { ...sample(), lastFolder: null } })
   })
 })

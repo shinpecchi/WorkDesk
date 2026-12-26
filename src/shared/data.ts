@@ -1,7 +1,7 @@
 /** 保存データの形。部品どうしをつなぐ共通の約束（仕様書「7. データ」） */
 
 /** 形を変えたら1つ増やし、upgradeSteps に直し方を足す */
-export const currentVersion = 1
+export const currentVersion = 2
 
 const kinds = ['file', 'url'] as const
 const places = ['inbox', 'storage', 'desk', 'done'] as const
@@ -62,16 +62,20 @@ export interface WorkdeskData {
   projects: Project[]
   items: Item[]
   logs: LogEntry[]
+  /** 前回開いたフォルダ。まだなければ null */
+  lastFolder: string | null
 }
 
-export const emptyData = (): WorkdeskData => ({ version: currentVersion, activities: [], projects: [], items: [], logs: [] })
+export const emptyData = (): WorkdeskData => ({ version: currentVersion, activities: [], projects: [], items: [], logs: [], lastFolder: null })
 
 type Fields = Record<string, unknown>
 type Check = (value: unknown) => boolean
 /** キーが「直す前の版の番号」、値が「次の版の形に直す処理」 */
 export type UpgradeSteps = Record<number, (old: Fields) => Fields>
 
-const upgradeSteps: UpgradeSteps = {}
+const upgradeSteps: UpgradeSteps = {
+  1: (old) => ({ ...old, lastFolder: null })
+}
 
 const text: Check = (v) => typeof v === 'string'
 const id: Check = (v) => typeof v === 'string' && v !== ''
@@ -116,7 +120,8 @@ const isData = shape<WorkdeskData>({
       before: orNull(shape<ItemState>(itemState)),
       after: shape<ItemState>(itemState)
     })
-  )
+  ),
+  lastFolder: orNull(id)
 })
 
 export type ParseResult = { ok: true; data: WorkdeskData } | { ok: false; reason: 'broken' | 'tooNew' }

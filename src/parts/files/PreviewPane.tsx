@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FileEntry, Preview } from '../../shared/files'
+import type { QuickLook } from './quickLook'
 import { dateText, sizeText } from './view'
 
 /** 素早く動く間は読まず、止まってから読む（ミリ秒）。通り過ぎたファイルをダウンロードさせないため */
@@ -13,23 +14,25 @@ const reasons = {
   unreadable: '読めませんでした。見る許可がないか、ネットや外付けHDDにつながっていません。'
 }
 
-export function PreviewPane({ file, onClose }: { file: FileEntry; onClose(): void }) {
+export function PreviewPane({ file, quickLook, onClose }: { file: FileEntry; quickLook: QuickLook; onClose(): void }) {
   return (
     <aside aria-label="選んだファイルの中身">
       <div className="preview-head">
         <div>
           <h2>{file.name}</h2>
+          {quickLook.state === 'ready' && <button onClick={() => quickLook.open(file.path)}>QuickLook (Q)</button>}
           <button onClick={onClose}>閉じる</button>
         </div>
         <p>{file.path.slice(0, -file.name.length - 1)}</p>
         <p>{sizeText(file.size)}・{dateText(file.modifiedAt)}</p>
+        {quickLook.problem?.path === file.path && <p role="alert">{quickLook.problem.text}</p>}
       </div>
-      <Content key={file.path} path={file.path} />
+      <Content key={file.path} path={file.path} quickLook={quickLook} />
     </aside>
   )
 }
 
-function Content({ path }: { path: string }) {
+function Content({ path, quickLook }: { path: string; quickLook: QuickLook }) {
   const [preview, setPreview] = useState<Preview | 'reading' | 'slow'>('reading')
 
   useEffect(() => {
@@ -70,7 +73,20 @@ function Content({ path }: { path: string }) {
       )
     case 'pdf':
       return <iframe className="preview-pdf" src={`${preview.url}#toolbar=0&navpanes=0&view=FitH`} title="PDFの中身" />
+    case 'unsupported':
+      return <Unsupported path={path} quickLook={quickLook} />
     default:
       return <p className="preview-note">{reasons[preview.kind]}</p>
   }
+}
+
+/** ここで見られない種類。Windowsなら、QuickLookで見る方法を出す */
+function Unsupported({ path, quickLook: { state, open, choose } }: { path: string; quickLook: QuickLook }) {
+  return (
+    <div className="preview-note">
+      <p>{reasons.unsupported}</p>
+      {state === 'ready' && <button className="key" onClick={() => open(path)}>QuickLookで見る</button>}
+      {state !== 'unavailable' && <button onClick={choose}>{state === 'ready' ? '使うQuickLookを変える' : 'QuickLookの場所を選ぶ'}</button>}
+    </div>
+  )
 }

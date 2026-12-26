@@ -5,6 +5,7 @@ import { previewScheme } from '../shared/files'
 import { followTheme } from './appIcon'
 import { createFileList } from './fileList'
 import { createPreview } from './preview'
+import { createQuickLook, launchQuickLook } from './quickLook'
 import { openStore } from './store'
 
 // 画像とPDFを画面に渡すための、アプリの中だけの行き先
@@ -97,6 +98,25 @@ if (app.requestSingleInstanceLock()) {
 
     const preview = createPreview(list.has)
     ipcMain.handle(channels.preview, (_, path: unknown) => preview.open(String(path)))
+    const quickLook = createQuickLook(store, list.has, {
+      platform: process.platform,
+      env: process.env,
+      desktop: app.getPath('desktop'),
+      launch: launchQuickLook
+    })
+    ipcMain.handle(channels.quickLookState, quickLook.state)
+    ipcMain.handle(channels.openQuickLook, (_, path: unknown) => quickLook.open(String(path)))
+    ipcMain.handle(channels.chooseQuickLook, async (event) => {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      if (!window) return quickLook.state()
+      const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+        title: 'QuickLook.exe を選ぶ',
+        filters: [{ name: 'QuickLook.exe', extensions: ['exe'] }],
+        properties: ['openFile']
+      })
+      const [exe] = filePaths
+      return !canceled && exe ? quickLook.use(exe) : quickLook.state()
+    })
     protocol.handle(previewScheme, (request) => preview.respond(request.url))
 
     createWindow()

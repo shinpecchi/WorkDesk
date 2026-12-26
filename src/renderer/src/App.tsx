@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FileList, FolderBar, useFileList } from '../../parts/files/FileList'
+import { useQuickLook } from '../../parts/files/quickLook'
 import type { StoreNotice } from '../../shared/api'
 
 const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
@@ -12,6 +13,7 @@ const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
 export function App() {
   const [notice, setNotice] = useState<StoreNotice>('none')
   const { view, ready } = useFileList()
+  const quickLook = useQuickLook()
 
   useEffect(() => {
     void window.workdesk.getStoreNotice().then(setNotice)
@@ -27,8 +29,8 @@ export function App() {
         <span aria-current="page">ファイル一覧</span>
       </nav>
       {notice !== 'none' && <p role="alert">{noticeText[notice]}</p>}
-      {ready ? <FileList view={view} /> : <main />}
-      <footer>{view.files.length > 0 && '見るだけです。ファイルは変わりません。　↑↓で選ぶ・Escで中身を閉じる'}</footer>
+      {ready ? <FileList view={view} quickLook={quickLook} /> : <main />}
+      <footer>{view.files.length > 0 && `見るだけです。ファイルは変わりません。　↑↓で選ぶ・Escで中身を閉じる${quickLook.state === 'ready' ? '・QでQuickLook' : ''}`}</footer>
     </>
   )
 }

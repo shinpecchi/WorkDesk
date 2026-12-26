@@ -18,6 +18,23 @@
 3. できたPull Requestを、書かれた手順で動かして確かめる
 4. 問題がなければ取り込む（Merge）
 
+## 動かし方（Docker）
+
+パソコンにNode.jsや部品を入れずに動かせます。必要なのは [Docker Desktop](https://www.docker.com/products/docker-desktop/)（隔離された箱の中でプログラムを動かす道具）だけです。
+
+1. Docker Desktopを起動する
+2. このリポジトリのフォルダでターミナルを開き、`docker compose up --build` を実行する（最初の1回は、部品の取り込みに時間がかかります）
+3. ブラウザで <http://localhost:6080/vnc.html?autoconnect=1&resize=scale> を開くと、Workdeskの画面が出る
+
+| 命令 | すること |
+| --- | --- |
+| `docker compose up --build` | 画面を動かす（止めるときは Ctrl+C） |
+| `docker compose run --rm --build test` | テストを全部動かす |
+| `docker compose down --rmi local` | 箱と、その元になるデータを片付ける |
+
+- コードは読むだけの設定です。`node_modules` などのファイルは、このフォルダにはできません
+- 箱の中はLinuxです。Windowsのごみ箱や「いつものツールで開く」などは、下のWindowsの手順で確かめます
+
 ## 動かし方（Windows）
 
 [Node.js](https://nodejs.org/ja)（プログラムを動かす土台）のLTS版、24以上が必要です。

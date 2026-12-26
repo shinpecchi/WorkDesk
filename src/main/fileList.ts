@@ -6,6 +6,7 @@ import type { Store } from './store'
 export function createFileList(store: Store, send: (event: ListEvent) => void) {
   let current: string | null = null
   let running: AbortController | undefined
+  let listed = new Set<string>()
 
   const remember = async (folder: string) => {
     if (store.data.lastFolder === folder) return
@@ -21,13 +22,23 @@ export function createFileList(store: Store, send: (event: ListEvent) => void) {
     /** 今開いているフォルダ。まだなければ、前回のフォルダ */
     last: (): string | null => current ?? store.data.lastFolder,
 
+    /** 今の一覧に出したファイルか */
+    has: (path: string): boolean => listed.has(path),
+
     async open(folder: string): Promise<void> {
       running?.abort()
       const stop = (running = new AbortController())
       current = folder
+      listed = new Set()
       send({ type: 'start', folder })
       const saved = remember(folder)
-      const result = await scanFolder(folder, { signal: stop.signal, onBatch: (files) => send({ type: 'files', files }) })
+      const result = await scanFolder(folder, {
+        signal: stop.signal,
+        onBatch: (files) => {
+          for (const file of files) listed.add(file.path)
+          send({ type: 'files', files })
+        }
+      })
       if (!stop.signal.aborted) send({ type: 'end', result })
       await saved
     },

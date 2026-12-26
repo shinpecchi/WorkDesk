@@ -6,14 +6,16 @@ export interface ListView {
   folder: string
   files: FileEntry[]
   skipped: string[]
+  /** 一覧を開いた回数。読み直したことを見分ける */
+  opened: number
 }
 
-export const firstView: ListView = { state: 'first', folder: '', files: [], skipped: [] }
+export const firstView: ListView = { state: 'first', folder: '', files: [], skipped: [], opened: 0 }
 
 export function applyEvent(view: ListView, event: ListEvent): ListView {
   switch (event.type) {
     case 'start':
-      return { ...firstView, state: 'reading', folder: event.folder }
+      return { ...firstView, state: 'reading', folder: event.folder, opened: view.opened + 1 }
     case 'files':
       return { ...view, files: view.files.concat(event.files) }
     case 'end': {

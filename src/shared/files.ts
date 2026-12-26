@@ -23,3 +23,15 @@ export type ListEvent =
   | { type: 'start'; folder: string }
   | { type: 'files'; files: FileEntry[] }
   | { type: 'end'; result: ScanResult }
+
+/**
+ * 選んだファイルの中身。
+ * unsupported: 出せない種類 / missing: 見つからない / unreadable: 読めない（許可がない、ネットにつながらないなど）
+ */
+export type Preview =
+  | { kind: 'text'; text: string; truncated: boolean }
+  | { kind: 'image' | 'pdf'; url: string }
+  | { kind: 'unsupported' | 'missing' | 'unreadable' }
+
+/** 画像とPDFを、画面が読むときの行き先の種類。index.html の決まり（CSP）と合わせる */
+export const previewScheme = 'workdesk-file'

@@ -27,3 +27,18 @@ export function launch(userData: string): Promise<ElectronApplication> {
     args: [...(packed ? keepDrawing : ['.']), `--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [])]
   })
 }
+
+/** フォルダを選ぶ窓の代わりに、決めた場所を返す。null は「やめる」 */
+export const answer = (app: ElectronApplication, path: string | null) =>
+  app.evaluate(({ dialog }, chosen) => {
+    dialog.showOpenDialog = () => Promise.resolve({ canceled: chosen === null, filePaths: chosen === null ? [] : [chosen] })
+  }, path)
+
+export async function withApp(userData: string, run: (app: ElectronApplication) => Promise<void>) {
+  const app = await launch(userData)
+  try {
+    await run(app)
+  } finally {
+    await app.close()
+  }
+}

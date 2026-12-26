@@ -50,6 +50,16 @@ describe('main側：一覧を開く', () => {
     expect(list.last()).toBe(other)
   })
 
+  it('中身を見てよいのは、今の一覧に出したファイルだけ', async () => {
+    const other = join(dir, '別')
+    await mkdir(other)
+    const { list } = await start()
+    await list.open(folder)
+    expect([list.has(join(folder, 'a.txt')), list.has(join(dir, 'data', 'workdesk.json'))]).toEqual([true, false])
+    await list.open(other)
+    expect(list.has(join(folder, 'a.txt'))).toBe(false)
+  })
+
   it('T1-18 前回のフォルダがなければ、見つからないと知らせて終わる', async () => {
     const { list, events } = await start()
     await list.open(join(dir, 'ない'))

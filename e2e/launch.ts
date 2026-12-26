@@ -14,7 +14,10 @@ export async function withUserData(run: (userData: string) => Promise<void>): Pr
 }
 
 export function launch(userData: string): Promise<ElectronApplication> {
+  // まとめたアプリを確かめるときは、その場所を WORKDESK_APP で渡す
+  const packed = process.env['WORKDESK_APP']
   return electron.launch({
-    args: ['.', `--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [])]
+    ...(packed ? { executablePath: packed } : {}),
+    args: [...(packed ? [] : ['.']), `--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [])]
   })
 }

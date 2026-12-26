@@ -1,0 +1,25 @@
+x-base: &base
+  build: .
+  image: workdesk-dev
+  init: false
+  shm_size: 1gb
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  # コードは読むだけ。できたファイルはすべてコンテナの中に残り、パソコンには書き込まない
+  volumes:
+    - ./src:/app/src:ro
+    - ./tests:/app/tests:ro
+    - ./e2e:/app/e2e:ro
+
+services:
+  # 画面を動かす： docker compose up --build
+  app:
+    <<: *base
+    ports:
+      - '127.0.0.1:6080:6080' # 自分のパソコンからだけ見られる
+
+  # テストを全部動かす： docker compose run --rm --build test
+  test:
+    <<: *base
+    profiles: [test]
+    command: sh -c "npm run check && xvfb-run -a npm run test:app"

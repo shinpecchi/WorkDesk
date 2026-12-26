@@ -1,0 +1,2 @@
+# Windowsで取り込んでも、Linuxで動く台本の改行が変わらないようにする
+*.sh text eol=lf

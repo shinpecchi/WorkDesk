@@ -38,6 +38,10 @@
 .preview-head div { display: flex; align-items: flex-start; gap: 10px; }
 .preview-head h2 { flex: 1; margin: 0; padding: 4px 0; font-size: 14px; overflow-wrap: anywhere; }
 .preview-head p { color: var(--sub); font-size: 12.5px; overflow-wrap: anywhere; }
+.preview-head .open { margin-top: 4px; }
+.preview-head .ask { display: grid; justify-items: start; gap: 6px; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; }
+.preview-head .ask p { color: var(--ink); font-size: inherit; }
+.preview-head [role='alert'] { padding: 0; color: var(--ink); border: 0; }
 .preview-note { padding: 14px 16px; color: var(--sub); }
 div.preview-note { display: flex; flex-wrap: wrap; gap: 10px; }
 div.preview-note p { flex: 1 0 100%; }

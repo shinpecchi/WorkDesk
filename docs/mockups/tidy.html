@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>Workdeskの画面の案</title><style>
+/* 並びと寸法は、以前のソフト（file-organizer）の画面にならう。色は仕様書「8. 見た目」に合わせる */
+:root { --bg: #f5f5f2; --panel: #fff; --ink: #1c1c1a; --sub: #62625c; --line: #d6d6d0; --edge: #a3a39f; --sel: #e8e8e4; --key: #c2410c; }
+* { box-sizing: border-box; min-width: 0; min-height: 0; }
+body { margin: 0; padding: 28px; background: #bdbeb9; color: var(--ink); font: 13.5px/1.55 'Yu Gothic UI', 'Meiryo UI', sans-serif; }
+h2 { width: 1100px; margin: 0 auto 8px; font-size: 17px; }
+.win + h2 { margin-top: 28px; }
+.win { width: 1100px; height: 640px; margin: auto; background: var(--bg); border: 1px solid #77786f; border-radius: 6px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+header { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header b { font-size: 15px; }
+header span { flex: 1; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav { display: flex; gap: 2px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav span { padding: 9px 14px; color: var(--sub); border-bottom: 2px solid transparent; }
+nav .now { color: var(--ink); font-weight: 600; border-color: var(--key); }
+button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 12px; white-space: nowrap; }
+button.key { background: var(--key); border-color: var(--key); color: #fff; font-weight: 600; }
+input { width: 100%; padding: 7px 10px; font-size: 14px; }
+input::placeholder { color: var(--sub); opacity: 1; }
+.mid { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+main { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.count { color: var(--sub); font-size: 12.5px; }
+.table { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 96px; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row small { display: block; color: var(--sub); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row span:nth-child(2) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.row span:nth-child(3) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+.th { color: var(--sub); font-size: 12.5px; } .th span { font-weight: 600 !important; } .th .by { color: var(--ink); }
+.now-row { background: var(--sel); box-shadow: inset 4px 0 0 var(--key); } .now-row b { font-weight: 700; }
+aside { width: 430px; background: var(--panel); border-left: 1px solid var(--line); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ph { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.ph div { display: flex; gap: 10px; align-items: center; }
+.ph b { flex: 1; font-size: 14px; } .ph small { color: var(--sub); font-size: 12.5px; }
+.pb { padding: 14px 16px; white-space: pre-line; font-size: 14px; overflow: hidden; }
+.first { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.first b { font-size: 18px; } .first div { color: var(--sub); }
+footer { padding: 9px 18px; background: var(--panel); border-top: 1px solid var(--line); color: var(--sub); font-size: 12.5px; }
+.win { height: 545px; }
+.note { padding: 14px 16px; color: var(--sub); }
+.ph .ask { padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; display: grid; justify-items: start; gap: 8px; }
+.ph .ask div { justify-content: flex-start; }
+.bad { font-weight: 600; }
+.form { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; }
+.form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--sub); } .form input { color: var(--ink); } .form button { padding: 7px 16px; }
+.url { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); }
+.acts { display: flex; gap: 10px; align-items: center; }
+.url:first-child { border-top: 0; } .url b { display: block; font-weight: 500; } .url small { color: var(--sub); font-size: 12px; }
+
+.win { height: 612px; } main > * { flex: none; } main > .first { flex: 1; } main { gap: 14px; }
+h3 { margin: 0; font-size: 18px; } h4 { margin: 0; font-size: 13.5px; } .sub { color: var(--sub); font-size: 12.5px; }
+.top { display: flex; align-items: baseline; gap: 14px; } .top h3 { flex: 1; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.big { display: grid; gap: 4px; padding: 20px 24px; border-color: var(--edge); } .big b { font-size: 20px; } .big .next { font-size: 16px; font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stack { display: grid; gap: 8px; align-content: start; } .acts2 { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.slot { min-height: 138px; display: flex; flex-direction: column; gap: 4px; } .slot b { font-size: 15px; } .slot .acts2 { margin-top: auto; }
+.empty { border-style: dashed; border-color: var(--edge); background: none; display: grid; place-content: center; color: var(--sub); }
+.pick { display: grid; gap: 2px; text-align: left; padding: 10px 14px; white-space: normal; } .pick small { font-size: 12.5px; font-weight: 400; color: var(--sub); }
+.on { border: 2px solid var(--ink); font-weight: 600; } .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.say { display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: var(--sel); border: 1px solid var(--edge); border-radius: 6px; } .say span { flex: 1; }
+.ph label { display: grid; gap: 4px; font-size: 12.5px; color: var(--sub); } .ph input { color: var(--ink); }
+.names { display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; } .names span { color: var(--sub); } .names b { font-size: 15px; }
+</style><body><h2>C1. 「今日はここまで」で「保管」を選んだとき（名前はまだ変わっていない）</h2><div class="win"><header><b>Workdesk</b><span></span></header><nav><span class="">ホーム</span><span class="now">作業台</span><span class="">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="top"><h3>どうしますか</h3><span class="sub">残り 2 つ</span></div><div class="box stack"><b style="font-size:16px">回路図 01.png</b><span class="sub">電子工作クラブ　C:\見本\電子工作クラブ\写真</span></div><div class="cols3"><button class="pick ">まだ使う<small>印をつけない。作業台からは外れる</small></button><button class="pick on">保管<small>残すと決めた。名前の前に印をつける</small></button><button class="pick ">削除<small>消すと決めた。まだごみ箱には入れない</small></button></div><div class="stack"><h4>いつ見直しますか</h4><div class="chips"><button>1か月</button><button class="on">3か月（迷ったらこれ）</button><button>6か月</button><button>1年</button><button>期限なし</button></div></div><div class="box stack"><h4>名前を変えます。場所は変わりません。</h4><div class="names"><span>今の名前</span><b>回路図 01.png</b><span>新しい名前</span><b>保管_2027-03_回路図 01.png</b></div><div class="acts2"><button>やめる</button><button class=key>この名前に変える</button></div></div></main></div><footer>途中で別の画面に移っても、決めたことは消えません。</footer></div>
+<h2>C2. 同じ名前のファイルが、すでにあるとき</h2><div class="win"><header><b>Workdesk</b><span></span></header><nav><span class="">ホーム</span><span class="now">作業台</span><span class="">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="top"><h3>どうしますか</h3><span class="sub">残り 2 つ</span></div><div class="box stack"><b style="font-size:16px">回路図 01.png</b><span class="sub">電子工作クラブ　C:\見本\電子工作クラブ\写真</span></div><div class="cols3"><button class="pick ">まだ使う<small>印をつけない。作業台からは外れる</small></button><button class="pick on">保管<small>残すと決めた。名前の前に印をつける</small></button><button class="pick ">削除<small>消すと決めた。まだごみ箱には入れない</small></button></div><div class="stack"><h4>いつ見直しますか</h4><div class="chips"><button>1か月</button><button class="on">3か月（迷ったらこれ）</button><button>6か月</button><button>1年</button><button>期限なし</button></div></div><div class="box stack"><b>同じ名前のファイルがあるため、止めました。何も変わっていません。</b><span class="sub">保管_2027-03_回路図 01.png</span><div class="acts2"><button>ほかの選び方をする</button><button>今はとばす</button></div></div></main></div><footer>途中で別の画面に移っても、決めたことは消えません。</footer></div>
+<h2>C3. 作業台が空になったとき</h2><div class="win"><header><b>Workdesk</b><span></span></header><nav><span class="">ホーム</span><span class="now">作業台</span><span class="">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="say"><span>「回路図 01.png」の名前を「保管_2027-03_回路図 01.png」に変えました。</span><button>元に戻す</button></div><div class="first"><b>作業台が空になりました</b><div>今日の片付けは終わりです。</div><button class=key>ホームに戻る</button></div></main></div><footer>&nbsp;</footer></div>
+<h2>C4. 届いたものを活動に分ける</h2><div class="win"><header><b>Workdesk</b><span></span></header><nav><span class="now">ホーム</span><span class="">作業台</span><span class="">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="top"><h3>どの活動のものですか</h3><span class="sub">残り 2 つ</span></div><div class="box stack"><b style="font-size:16px">次の活動の案.txt</b><span class="sub">受け取り箱　3 KB・2026/12/26</span></div><div class="chips"><button class="on">電子工作クラブ</button><button>写真の整理</button><button>読書の記録</button><button>新しい活動を作る</button></div><div class="acts2"><button class=key>この活動に分ける</button><button>今はとばす</button></div></main></div><footer>Workdeskの中で結びつけるだけです。ファイルの場所は変わりません。</footer></div>
+</body></html>

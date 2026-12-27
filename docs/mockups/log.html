@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8"><title>Workdeskの画面の案</title><style>
+/* 並びと寸法は、以前のソフト（file-organizer）の画面にならう。色は仕様書「8. 見た目」に合わせる */
+:root { --bg: #f5f5f2; --panel: #fff; --ink: #1c1c1a; --sub: #62625c; --line: #d6d6d0; --edge: #a3a39f; --sel: #e8e8e4; --key: #c2410c; }
+* { box-sizing: border-box; min-width: 0; min-height: 0; }
+body { margin: 0; padding: 28px; background: #bdbeb9; color: var(--ink); font: 13.5px/1.55 'Yu Gothic UI', 'Meiryo UI', sans-serif; }
+h2 { width: 1100px; margin: 0 auto 8px; font-size: 17px; }
+.win + h2 { margin-top: 28px; }
+.win { width: 1100px; height: 640px; margin: auto; background: var(--bg); border: 1px solid #77786f; border-radius: 6px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+header { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header b { font-size: 15px; }
+header span { flex: 1; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav { display: flex; gap: 2px; padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+nav span { padding: 9px 14px; color: var(--sub); border-bottom: 2px solid transparent; }
+nav .now { color: var(--ink); font-weight: 600; border-color: var(--key); }
+button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 12px; white-space: nowrap; }
+button.key { background: var(--key); border-color: var(--key); color: #fff; font-weight: 600; }
+input { width: 100%; padding: 7px 10px; font-size: 14px; }
+input::placeholder { color: var(--sub); opacity: 1; }
+.mid { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+main { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.count { color: var(--sub); font-size: 12.5px; }
+.table { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 96px; gap: 10px; padding: 6px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row small { display: block; color: var(--sub); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row span:nth-child(2) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.row span:nth-child(3) { text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }
+.th { color: var(--sub); font-size: 12.5px; } .th span { font-weight: 600 !important; } .th .by { color: var(--ink); }
+.now-row { background: var(--sel); box-shadow: inset 4px 0 0 var(--key); } .now-row b { font-weight: 700; }
+aside { width: 430px; background: var(--panel); border-left: 1px solid var(--line); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ph { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.ph div { display: flex; gap: 10px; align-items: center; }
+.ph b { flex: 1; font-size: 14px; } .ph small { color: var(--sub); font-size: 12.5px; }
+.pb { padding: 14px 16px; white-space: pre-line; font-size: 14px; overflow: hidden; }
+.first { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.first b { font-size: 18px; } .first div { color: var(--sub); }
+footer { padding: 9px 18px; background: var(--panel); border-top: 1px solid var(--line); color: var(--sub); font-size: 12.5px; }
+.win { height: 545px; }
+.note { padding: 14px 16px; color: var(--sub); }
+.ph .ask { padding: 10px 12px; border: 1px solid var(--edge); border-radius: 6px; display: grid; justify-items: start; gap: 8px; }
+.ph .ask div { justify-content: flex-start; }
+.bad { font-weight: 600; }
+.form { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; }
+.form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--sub); } .form input { color: var(--ink); } .form button { padding: 7px 16px; }
+.url { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); }
+.acts { display: flex; gap: 10px; align-items: center; }
+.url:first-child { border-top: 0; } .url b { display: block; font-weight: 500; } .url small { color: var(--sub); font-size: 12px; }
+
+.win { height: 612px; } main > * { flex: none; } main > .first { flex: 1; } main { gap: 14px; }
+h3 { margin: 0; font-size: 18px; } h4 { margin: 0; font-size: 13.5px; } .sub { color: var(--sub); font-size: 12.5px; }
+.top { display: flex; align-items: baseline; gap: 14px; } .top h3 { flex: 1; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.big { display: grid; gap: 4px; padding: 20px 24px; border-color: var(--edge); } .big b { font-size: 20px; } .big .next { font-size: 16px; font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stack { display: grid; gap: 8px; align-content: start; } .acts2 { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.slot { min-height: 138px; display: flex; flex-direction: column; gap: 4px; } .slot b { font-size: 15px; } .slot .acts2 { margin-top: auto; }
+.empty { border-style: dashed; border-color: var(--edge); background: none; display: grid; place-content: center; color: var(--sub); }
+.pick { display: grid; gap: 2px; text-align: left; padding: 10px 14px; white-space: normal; } .pick small { font-size: 12.5px; font-weight: 400; color: var(--sub); }
+.on { border: 2px solid var(--ink); font-weight: 600; } .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.say { display: flex; gap: 14px; align-items: center; padding: 8px 14px; background: var(--sel); border: 1px solid var(--edge); border-radius: 6px; } .say span { flex: 1; }
+.ph label { display: grid; gap: 4px; font-size: 12.5px; color: var(--sub); } .ph input { color: var(--ink); }
+.names { display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; } .names span { color: var(--sub); } .names b { font-size: 15px; }
+</style><body><h2>B1. ファイルに状態をつける</h2><div class="win"><header><b>Workdesk</b><span>C:\見本\電子工作クラブ</span><button>読み直す</button><button>フォルダを選ぶ</button></header><nav><span class="">ホーム</span><span class="">作業台</span><span class="now">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><input placeholder="名前で探す"><div class="count">4 件</div><div class="table"><div class="row th"><span>名前</span><span>大きさ</span><span class="by">更新日 ▼</span></div><div class="row now-row"><span><b>配布資料の下書き.docx</b><small>電子工作クラブ</small></span><span>36 KB</span><span>2026/12/26</span></div><div class="row "><span><b>材料の一覧.xlsx</b><small>電子工作クラブ</small></span><span>24 KB</span><span>2026/12/18</span></div><div class="row "><span><b>前回の資料.pdf</b><small>電子工作クラブ\配布資料</small></span><span>1.2 MB</span><span>2026/11/29</span></div><div class="row "><span><b>活動の予定.docx</b><small>電子工作クラブ\予定</small></span><span>36 KB</span><span>2026/11/10</span></div></div></main><aside><div class="ph"><div><b>配布資料の下書き.docx</b><button>閉じる</button></div><small>C:\見本\電子工作クラブ<br>36 KB・2026/12/26</small><div><button class=key>開く</button><button>QuickLook (Q)</button></div><label>次の一手（続きがあるとき）<input value="表紙の見出しを書く" placeholder="例：見出しを3つ考える"></label><div><button>続きあり</button><button>完了</button></div></div><div class="note">表示できません。この種類は、ここでは中身を見られません。</div></aside></div><footer>↑↓で選ぶ・Escで中身を閉じる・QでQuickLook</footer></div>
+<h2>B2. 次の一手が空のまま「続きあり」を押したとき</h2><div class="win"><header><b>Workdesk</b><span>C:\見本\電子工作クラブ</span><button>読み直す</button><button>フォルダを選ぶ</button></header><nav><span class="">ホーム</span><span class="">作業台</span><span class="now">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><input placeholder="名前で探す"><div class="count">4 件</div><div class="table"><div class="row th"><span>名前</span><span>大きさ</span><span class="by">更新日 ▼</span></div><div class="row now-row"><span><b>配布資料の下書き.docx</b><small>電子工作クラブ</small></span><span>36 KB</span><span>2026/12/26</span></div><div class="row "><span><b>材料の一覧.xlsx</b><small>電子工作クラブ</small></span><span>24 KB</span><span>2026/12/18</span></div><div class="row "><span><b>前回の資料.pdf</b><small>電子工作クラブ\配布資料</small></span><span>1.2 MB</span><span>2026/11/29</span></div><div class="row "><span><b>活動の予定.docx</b><small>電子工作クラブ\予定</small></span><span>36 KB</span><span>2026/11/10</span></div></div></main><aside><div class="ph"><div><b>配布資料の下書き.docx</b><button>閉じる</button></div><small>C:\見本\電子工作クラブ<br>36 KB・2026/12/26</small><div><button class=key>開く</button><button>QuickLook (Q)</button></div><label>次の一手（続きがあるとき）<input value="" placeholder="例：見出しを3つ考える"></label><span class="bad">次の一手を1つ書いてください。</span><div><button>続きあり</button><button>完了</button></div></div><div class="note">表示できません。この種類は、ここでは中身を見られません。</div></aside></div><footer>↑↓で選ぶ・Escで中身を閉じる・QでQuickLook</footer></div>
+<h2>B3. 記録したあと（1つ戻せる）</h2><div class="win"><header><b>Workdesk</b><span>C:\見本\電子工作クラブ</span><button>読み直す</button><button>フォルダを選ぶ</button></header><nav><span class="">ホーム</span><span class="">作業台</span><span class="now">ファイル一覧</span><span class="">登録したURL</span><span class="">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="say"><span>「配布資料の下書き.docx」を「続きあり」にしました。</span><button>1つ戻す</button></div><input placeholder="名前で探す"><div class="count">4 件</div><div class="table"><div class="row th"><span>名前</span><span>大きさ</span><span class="by">更新日 ▼</span></div><div class="row now-row"><span><b>配布資料の下書き.docx</b><small>電子工作クラブ</small></span><span>36 KB</span><span>2026/12/26</span></div><div class="row "><span><b>材料の一覧.xlsx</b><small>電子工作クラブ</small></span><span>24 KB</span><span>2026/12/18</span></div><div class="row "><span><b>前回の資料.pdf</b><small>電子工作クラブ\配布資料</small></span><span>1.2 MB</span><span>2026/11/29</span></div><div class="row "><span><b>活動の予定.docx</b><small>電子工作クラブ\予定</small></span><span>36 KB</span><span>2026/11/10</span></div></div></main><aside><div class="ph"><div><b>配布資料の下書き.docx</b><button>閉じる</button></div><small>C:\見本\電子工作クラブ<br>36 KB・2026/12/26</small><div><button class=key>開く</button><button>QuickLook (Q)</button></div><label>次の一手（続きがあるとき）<input value="表紙の見出しを書く" placeholder="例：見出しを3つ考える"></label><div><button>続きあり</button><button>完了</button></div></div><div class="note">表示できません。この種類は、ここでは中身を見られません。</div></aside></div><footer>↑↓で選ぶ・Escで中身を閉じる・QでQuickLook</footer></div>
+<h2>B4. 記録</h2><div class="win"><header><b>Workdesk</b><span></span></header><nav><span class="">ホーム</span><span class="">作業台</span><span class="">ファイル一覧</span><span class="">登録したURL</span><span class="now">記録</span><span class="">見直し</span></nav><div class="mid"><main><div class="top"><h3>記録</h3><button>1つ戻す</button></div><h4>12月26日</h4><div class="table"><div class="url"><span><b>配布資料の下書き.docx</b><small>続きあり・次の一手：表紙の見出しを書く</small></span><span class="acts">18:42</span></div><div class="url"><span><b>前回の資料.pdf</b><small>完了</small></span><span class="acts">18:20</span></div><div class="url"><span><b>回路図 01.png</b><small>続きあり・次の一手：抵抗の値を書き足す</small></span><span class="acts">17:05</span></div></div><h4>12月25日</h4><div class="table"><div class="url"><span><b>材料の一覧.xlsx</b><small>続きあり・次の一手：数を確かめる</small></span><span class="acts">20:11</span></div></div></main></div><footer>「1つ戻す」は、一番新しい記録を1つだけ取り消します。</footer></div>
+</body></html>

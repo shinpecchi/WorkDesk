@@ -123,7 +123,7 @@ test('T1-26 QuickLookがあればボタンとQキーで開き、なければ今�
       await expect(row(page, '予定.docx')).toBeVisible()
 
       await start('unavailable')
-      await expect(side(page).getByRole('button')).toHaveText(['閉じる'])
+      await expect(side(page).getByRole('button')).toHaveText(['閉じる', '開く'])
       await page.keyboard.press('q')
       expect(await opened()).toEqual([])
 

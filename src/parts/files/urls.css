@@ -1,0 +1,14 @@
+.url-form { flex: none; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; }
+.url-form label { display: grid; gap: 4px; color: var(--sub); font-size: 12.5px; }
+.url-form input { width: 100%; padding: 7px 10px; font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; }
+.url-form input::placeholder { color: var(--sub); opacity: 1; }
+.url-form button { padding: 7px 16px; }
+main > .url-problem { padding: 0; background: none; border: 0; }
+.urls { margin: 0; padding: 0; list-style: none; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.urls li { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line); }
+.urls li:first-child { border-top: 0; }
+.urls li > span:first-child { flex: 1; }
+.urls li > [role='alert'] { padding: 0; background: none; border: 0; font-weight: 400; }
+.urls b, .urls small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.urls b { font-weight: 500; }
+.urls small { color: var(--sub); font-size: 12px; }

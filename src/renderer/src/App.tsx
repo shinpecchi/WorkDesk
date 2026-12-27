@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FileList, FolderBar, useFileList } from '../../parts/files/FileList'
 import { useQuickLook } from '../../parts/files/quickLook'
+import { UrlList } from '../../parts/files/UrlList'
 import type { StoreNotice } from '../../shared/api'
 
 const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
@@ -10,7 +11,11 @@ const noticeText: Record<Exclude<StoreNotice, 'none'>, string> = {
   unreadable: '保存データを読めませんでした。データを守るため、保存を止めています。Workdeskを開き直してください。'
 }
 
+const screens = { files: 'ファイル一覧', urls: '登録したURL' }
+type Screen = keyof typeof screens
+
 export function App() {
+  const [screen, setScreen] = useState<Screen>('files')
   const [notice, setNotice] = useState<StoreNotice>('none')
   const { view, ready } = useFileList()
   const quickLook = useQuickLook()
@@ -19,18 +24,28 @@ export function App() {
     void window.workdesk.getStoreNotice().then(setNotice)
   }, [])
 
+  const keys = `↑↓で選ぶ・Escで中身を閉じる${quickLook.state === 'ready' ? '・QでQuickLook' : ''}`
+  const footer = {
+    files: view.files.length > 0 && `見るだけです。ファイルは変わりません。　${keys}`,
+    urls: 'URLを覚えるだけです。ページの中身は読みません。'
+  }
+
   return (
     <>
       <header>
         <h1>Workdesk</h1>
-        <FolderBar view={view} />
+        {screen === 'files' && <FolderBar view={view} />}
       </header>
       <nav>
-        <span aria-current="page">ファイル一覧</span>
+        {(Object.keys(screens) as Screen[]).map((key) => (
+          <button key={key} aria-current={key === screen ? 'page' : undefined} onClick={() => setScreen(key)}>{screens[key]}</button>
+        ))}
       </nav>
       {notice !== 'none' && <p role="alert">{noticeText[notice]}</p>}
-      {ready ? <FileList view={view} quickLook={quickLook} /> : <main />}
-      <footer>{view.files.length > 0 && `見るだけです。ファイルは変わりません。　↑↓で選ぶ・Escで中身を閉じる${quickLook.state === 'ready' ? '・QでQuickLook' : ''}`}</footer>
+      {ready && <FileList view={view} quickLook={quickLook} active={screen === 'files'} />}
+      {!ready && screen === 'files' && <main />}
+      {screen === 'urls' && <UrlList />}
+      <footer>{footer[screen]}</footer>
     </>
   )
 }

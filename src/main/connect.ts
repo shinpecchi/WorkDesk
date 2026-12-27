@@ -1,10 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain, protocol, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, protocol, shell, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron'
 import { channels, type StoreNotice } from '../shared/api'
 import { previewScheme } from '../shared/files'
 import { createFileList } from './fileList'
+import { createOpener } from './openFile'
 import { createPreview } from './preview'
 import { createQuickLook, launchQuickLook } from './quickLook'
 import type { Store } from './store'
+import { createUrls } from './urls'
 
 /** 選ぶ窓を出す。やめたら undefined */
 async function pick(event: IpcMainInvokeEvent, options: OpenDialogOptions): Promise<string | undefined> {
@@ -26,6 +28,8 @@ export function connect(store: Store, notice: StoreNotice): { stop(): void } {
     desktop: app.getPath('desktop'),
     launch: launchQuickLook
   })
+  const openFile = createOpener(list.has, (path) => shell.openPath(path))
+  const urls = createUrls(store, (url) => shell.openExternal(url))
   const openLast = () => {
     const folder = list.last()
     if (folder !== null) void list.open(folder)
@@ -48,6 +52,8 @@ export function connect(store: Store, notice: StoreNotice): { stop(): void } {
   ipcMain.handle(channels.preview, (_, path: unknown) => preview.open(String(path)))
   protocol.handle(previewScheme, (request) => preview.respond(request.url))
 
+  ipcMain.handle(channels.openFile, (_, path: unknown, confirmed: unknown) => openFile(String(path), confirmed === true))
+
   ipcMain.handle(channels.quickLookState, quickLook.state)
   ipcMain.handle(channels.openQuickLook, (_, path: unknown) => quickLook.open(String(path)))
   ipcMain.handle(channels.chooseQuickLook, async (event) => {
@@ -58,6 +64,11 @@ export function connect(store: Store, notice: StoreNotice): { stop(): void } {
     })
     return exe ? quickLook.use(exe) : quickLook.state()
   })
+
+  ipcMain.handle(channels.listUrls, urls.list)
+  ipcMain.handle(channels.addUrl, (_, url: unknown, name: unknown) => urls.add(String(url), String(name)))
+  ipcMain.handle(channels.openUrl, (_, id: unknown) => urls.open(String(id)))
+  ipcMain.handle(channels.removeUrl, (_, id: unknown) => urls.remove(String(id)))
 
   return { stop: list.stop }
 }

@@ -16,7 +16,7 @@ test('アプリが開き、画面側からファイルの命令を使えない',
         process: typeof (globalThis as Record<string, unknown>)['process'],
         api: Object.keys(window.workdesk)
       }))
-      expect(exposed).toEqual({ require: 'undefined', process: 'undefined', api: ['getStoreNotice', 'openLastFolder', 'chooseFolder', 'reloadFolder', 'onList', 'preview', 'quickLookState', 'openQuickLook', 'chooseQuickLook'] })
+      expect(exposed).toEqual({ require: 'undefined', process: 'undefined', api: ['getStoreNotice', 'openLastFolder', 'chooseFolder', 'reloadFolder', 'onList', 'preview', 'openFile', 'quickLookState', 'openQuickLook', 'chooseQuickLook', 'listUrls', 'addUrl', 'openUrl', 'removeUrl'] })
       await page.screenshot({ path: 'test-results/start.png' })
     })
   }))

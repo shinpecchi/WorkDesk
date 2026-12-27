@@ -39,7 +39,8 @@ export function FolderBar({ view }: { view: ListView }) {
   )
 }
 
-export function FileList({ view, quickLook }: { view: ListView; quickLook: QuickLook }) {
+/** active: 今見えているか。別の画面を見ている間も、選んだファイルと探した言葉を覚えておく */
+export function FileList({ view, quickLook, active }: { view: ListView; quickLook: QuickLook; active: boolean }) {
   /** 選んだファイルの場所。並びが変わってもずれないよう、何行目かでは覚えない */
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -61,6 +62,7 @@ export function FileList({ view, quickLook }: { view: ListView; quickLook: Quick
 
   const file = files[index]
   useEffect(() => {
+    if (!active) return
     const press = (event: globalThis.KeyboardEvent) => {
       const typing = event.target instanceof HTMLInputElement
       // 検索欄に文字があるときのEscは、文字を消すのに使う
@@ -71,10 +73,10 @@ export function FileList({ view, quickLook }: { view: ListView; quickLook: Quick
     }
     window.addEventListener('keydown', press)
     return () => window.removeEventListener('keydown', press)
-  }, [file, quickLook])
+  }, [file, quickLook, active])
 
   return (
-    <div className="files">
+    <div className="files" hidden={!active}>
       <main>
         <Content
           view={view}

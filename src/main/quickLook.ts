@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { access, lstat, readdir } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import type { QuickLookResult, QuickLookState } from '../shared/files'
+import { errorCode } from './errorCode'
 import type { Store } from './store'
 
 /** 探す場所と起動の仕方。テストで差し替えられるように分けてある */
@@ -81,7 +82,7 @@ export function createQuickLook(store: Store, isListed: (path: string) => boolea
         await launch(exe, path)
         return 'opened'
       } catch (error) {
-        console.error('QuickLookを開けませんでした', (error as NodeJS.ErrnoException).code ?? '')
+        console.error('QuickLookを開けませんでした', errorCode(error))
         return 'failed'
       }
     },
@@ -92,7 +93,7 @@ export function createQuickLook(store: Store, isListed: (path: string) => boolea
         chosen = exe
         await store
           .update((data) => ({ ...data, quickLookPath: exe }))
-          .catch((error: NodeJS.ErrnoException) => console.error('QuickLookの場所を保存できませんでした', error.code ?? ''))
+          .catch((error: unknown) => console.error('QuickLookの場所を保存できませんでした', errorCode(error)))
       }
       return state()
     }

@@ -5,6 +5,7 @@ import { extname } from 'node:path'
 import { Readable } from 'node:stream'
 import type { ReadableStream } from 'node:stream/web'
 import { previewScheme, type Preview } from '../shared/files'
+import { errorCode } from './errorCode'
 
 /** 文章は、大きくてもこの大きさ（バイト）までしか読まない */
 const textLimit = 128 * 1024
@@ -91,7 +92,7 @@ export function createPreview(isListed: (path: string) => boolean) {
         const text = decode(bytes, more)
         return text === null ? { kind: 'unsupported' } : { kind: 'text', text, truncated: more }
       } catch (error) {
-        return { kind: (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'unreadable' }
+        return { kind: errorCode(error) === 'ENOENT' ? 'missing' : 'unreadable' }
       }
     },
 

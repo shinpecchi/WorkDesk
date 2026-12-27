@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FileEntry, Preview } from '../../shared/files'
+import { OpenFile } from './OpenFile'
 import type { QuickLook } from './quickLook'
 import { dateText, sizeText } from './view'
 
@@ -20,11 +21,13 @@ export function PreviewPane({ file, quickLook, onClose }: { file: FileEntry; qui
       <div className="preview-head">
         <div>
           <h2>{file.name}</h2>
-          {quickLook.state === 'ready' && <button onClick={() => quickLook.open(file.path)}>QuickLook (Q)</button>}
           <button onClick={onClose}>閉じる</button>
         </div>
         <p>{file.path.slice(0, -file.name.length - 1)}</p>
         <p>{sizeText(file.size)}・{dateText(file.modifiedAt)}</p>
+        <OpenFile key={file.path} path={file.path} name={file.name}>
+          {quickLook.state === 'ready' && <button onClick={() => quickLook.open(file.path)}>QuickLook (Q)</button>}
+        </OpenFile>
         {quickLook.problem?.path === file.path && <p role="alert">{quickLook.problem.text}</p>}
       </div>
       <Content key={file.path} path={file.path} quickLook={quickLook} />
@@ -85,7 +88,7 @@ function Unsupported({ path, quickLook: { state, open, choose } }: { path: strin
   return (
     <div className="preview-note">
       <p>{reasons.unsupported}</p>
-      {state === 'ready' && <button className="key" onClick={() => open(path)}>QuickLookで見る</button>}
+      {state === 'ready' && <button onClick={() => open(path)}>QuickLookで見る</button>}
       {state !== 'unavailable' && <button onClick={choose}>{state === 'ready' ? '使うQuickLookを変える' : 'QuickLookの場所を選ぶ'}</button>}
     </div>
   )

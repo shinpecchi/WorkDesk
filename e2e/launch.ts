@@ -1,4 +1,4 @@
-import { _electron as electron, type ElectronApplication } from '@playwright/test'
+import { _electron as electron, test, type ElectronApplication } from '@playwright/test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +19,7 @@ export async function withUserData(run: (userData: string) => Promise<void>): Pr
  */
 const keepDrawing = ['--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling']
 
-export function launch(userData: string): Promise<ElectronApplication> {
+function launch(userData: string): Promise<ElectronApplication> {
   // まとめたアプリを確かめるときは、その場所を WORKDESK_APP で渡す
   const packed = process.env['WORKDESK_APP']
   return electron.launch({
@@ -34,10 +34,25 @@ export const answer = (app: ElectronApplication, path: string | null) =>
     dialog.showOpenDialog = () => Promise.resolve({ canceled: chosen === null, filePaths: chosen === null ? [] : [chosen] })
   }, path)
 
+/** 失敗した原因を調べられるよう、そのときの画面を画像に残し、文字をテストの記録に出す */
+async function keepScreen(app: ElectronApplication) {
+  for (const page of app.windows()) {
+    try {
+      console.log(`失敗したときの画面の文字:\n${await page.locator('body').innerText({ timeout: 3000 })}`)
+      await page.screenshot({ path: test.info().outputPath(`screen-${Date.now()}.png`), timeout: 5000 })
+    } catch (error) {
+      console.log('失敗したときの画面を残せませんでした', error)
+    }
+  }
+}
+
 export async function withApp(userData: string, run: (app: ElectronApplication) => Promise<void>) {
   const app = await launch(userData)
   try {
     await run(app)
+  } catch (error) {
+    await keepScreen(app)
+    throw error
   } finally {
     await app.close()
   }

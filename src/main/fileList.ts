@@ -1,4 +1,5 @@
 import type { ListEvent } from '../shared/files'
+import { errorCode } from './errorCode'
 import { scanFolder } from './scan'
 import type { Store } from './store'
 
@@ -14,7 +15,7 @@ export function createFileList(store: Store, send: (event: ListEvent) => void) {
       await store.update((data) => ({ ...data, lastFolder: folder }))
     } catch (error) {
       // 覚えられなくても、一覧は見られるようにする
-      console.error('前回のフォルダを保存できませんでした', (error as NodeJS.ErrnoException).code ?? '')
+      console.error('前回のフォルダを保存できませんでした', errorCode(error))
     }
   }
 

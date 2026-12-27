@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSorter, findByName, nextSort, sortFiles, type Sort } from '../src/parts/files/view'
+import { createSorter, findByName, nextSort, sortFiles, type Sort } from '../src/parts/files/arrange'
 import type { FileEntry } from '../src/shared/files'
 
 const file = (name: string, size = 0, modifiedAt = 0, folder = ''): FileEntry => ({ path: `/見本/${folder}/${name}`, name, folder, size, modifiedAt })
